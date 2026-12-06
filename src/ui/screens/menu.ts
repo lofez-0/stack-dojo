@@ -29,6 +29,8 @@ class ArtBoxes {
     const style = getComputedStyle(wrap);
     const w = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const hgt = wrap.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    // 화면에서 빠졌거나 숨은 상자는 크기를 잴 수 없다 (NaN·0) — 다시 보일 때 그린다
+    if (!(w > 0 && hgt > 0)) return;
     const cell = Math.max(6, Math.floor(Math.min(w / BOARD_WIDTH, hgt / ART_ROWS)));
     if (cell === box.cell) return;
     box.cell = cell;
