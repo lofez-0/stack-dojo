@@ -1,7 +1,7 @@
 import { BOARD_WIDTH } from '../core/types';
 import type { Art } from '../tracks';
 import { BlockPainter } from './blocks';
-import { alpha, PIECE_COLORS, UI } from './theme';
+import { alpha, FONT_DISPLAY, PIECE_COLORS, UI } from './theme';
 
 /** 메뉴 그림은 모두 같은 크기로: 10칸 × 8줄, 그림은 아래에 붙인다 */
 export const ART_ROWS = 8;
@@ -12,7 +12,7 @@ const colorOf = (ch: string): string => PIECE_COLORS[ch.toUpperCase() as keyof t
 
 /**
  * 미니 판 그림을 canvas에 그린다.
- * 대문자 = 네온 블록, 소문자 = 목표 자리(빛나는 테두리), '.' = 빈칸.
+ * 대문자 = 블록, 소문자 = 목표 자리(테두리), '.' = 빈칸.
  */
 export function drawArt(canvas: HTMLCanvasElement, art: Art, cell: number, accent: string): void {
   const dpr = window.devicePixelRatio || 1;
@@ -50,7 +50,7 @@ export function drawArt(canvas: HTMLCanvasElement, art: Art, cell: number, accen
   };
   const isTarget = (ch: string) => ch !== '.' && ch === ch.toLowerCase() && ch !== ch.toUpperCase();
 
-  // 목표 자리: 옅은 칠 + 바깥 테두리만 빛나게
+  // 목표 자리: 옅은 칠 + 바깥 테두리
   for (let y = 0; y < ART_ROWS; y++) {
     for (let x = 0; x < BOARD_WIDTH; x++) {
       const ch = at(x, y);
@@ -60,9 +60,7 @@ export function drawArt(canvas: HTMLCanvasElement, art: Art, cell: number, accen
       ctx.fillRect(x * cell, y * cell, cell, cell);
       ctx.save();
       ctx.strokeStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = cell * 0.5;
-      ctx.lineWidth = Math.max(2, cell * 0.14);
+      ctx.lineWidth = Math.max(2, Math.round(cell * 0.14));
       ctx.beginPath();
       const edge = (nx: number, ny: number) => at(nx, ny) !== ch;
       const l = x * cell + 1;
@@ -83,33 +81,22 @@ export function drawArt(canvas: HTMLCanvasElement, art: Art, cell: number, accen
     for (let x = 0; x < BOARD_WIDTH; x++) {
       const ch = at(x, y);
       if (ch === '.' || isTarget(ch)) continue;
-      painter.draw(ctx, x * cell, y * cell, colorOf(ch), ch === 'X' ? 0.85 : 1, cell);
+      painter.draw(ctx, x * cell, y * cell, colorOf(ch), 1, cell);
     }
   }
 
   // 판 테두리: 위는 열리고 양옆·아래만 (게임 판과 같은 모양)
-  ctx.save();
-  ctx.strokeStyle = alpha(accent, 0.55);
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = 8;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(1, 0);
-  ctx.lineTo(1, h - 1);
-  ctx.lineTo(w - 1, h - 1);
-  ctx.lineTo(w - 1, 0);
-  ctx.stroke();
-  ctx.restore();
+  ctx.fillStyle = alpha(accent, 0.9);
+  ctx.fillRect(0, 0, 2, h);
+  ctx.fillRect(w - 2, 0, 2, h);
+  ctx.fillRect(0, h - 2, w, 2);
 
   if (art.caption) {
-    const font = getComputedStyle(document.body).fontFamily;
     ctx.save();
-    ctx.font = `800 ${Math.round(cell * 0.78)}px ${font}`;
+    ctx.font = `700 ${Math.round(cell * 0.8)}px ${FONT_DISPLAY}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = UI.text;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 10;
     ctx.fillText(art.caption, cell * 0.35, cell * 0.25);
     ctx.restore();
   }

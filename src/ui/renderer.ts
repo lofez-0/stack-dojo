@@ -4,7 +4,7 @@ import { pieceCells } from '../core/pieces';
 import { BOARD_WIDTH, VISIBLE_HEIGHT, type GameState, type PieceType, type Point } from '../core/types';
 import { BlockPainter } from './blocks';
 import type { Fx } from './fx';
-import { alpha, cellColor, PIECE_COLORS, UI } from './theme';
+import { alpha, cellColor, FONT_DISPLAY, PIECE_COLORS, UI } from './theme';
 
 /** 판 위에 겹쳐 그릴 목표·힌트 칸 */
 export interface Overlay {
@@ -74,7 +74,7 @@ export class Renderer {
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
-    this.font = getComputedStyle(document.body).fontFamily;
+    this.font = FONT_DISPLAY;
   }
 
   /** 주어진 영역에 맞춰 칸 크기를 정한다 */
@@ -131,16 +131,11 @@ export class Renderer {
     // 바탕
     ctx.fillStyle = UI.boardBg;
     ctx.fillRect(bx, by, W, H);
-    const shine = ctx.createLinearGradient(0, by, 0, by + H);
-    shine.addColorStop(0, 'rgba(120, 90, 255, 0.05)');
-    shine.addColorStop(1, 'rgba(46, 230, 255, 0.06)');
-    ctx.fillStyle = shine;
-    ctx.fillRect(bx, by, W, H);
 
-    // 스핀·4줄 때 판 전체가 그 색으로 은은하게 빛남
+    // 스핀·4줄 때 판 바탕이 잠깐 그 색으로 물듦
     for (const p of fx?.pulses ?? []) {
       const t = (now - p.at) / 600;
-      ctx.fillStyle = alpha(p.color, 0.16 * p.power * (1 - t));
+      ctx.fillStyle = alpha(p.color, 0.1 * p.power * (1 - t));
       ctx.fillRect(bx, by, W, H);
     }
 
@@ -170,11 +165,8 @@ export class Renderer {
       for (const x of t.xs) {
         const top = toPx({ x, y: t.from });
         const bottom = toPx({ x, y: t.to });
-        const g = ctx.createLinearGradient(0, top.y, 0, bottom.y);
-        g.addColorStop(0, alpha(t.color, 0));
-        g.addColorStop(1, alpha(t.color, 0.35 * k));
-        ctx.fillStyle = g;
-        ctx.fillRect(top.x + c * 0.15, top.y, c * 0.7, bottom.y - top.y);
+        ctx.fillStyle = alpha(t.color, 0.18 * k);
+        ctx.fillRect(top.x + c * 0.1, top.y, c * 0.8, bottom.y - top.y);
       }
     }
 
@@ -223,18 +215,14 @@ export class Renderer {
       const color = PIECE_COLORS[p.type];
       if (view.ghost) {
         const gy = dropY(state.board, p);
-        ctx.save();
-        ctx.shadowColor = color;
-        ctx.shadowBlur = c * 0.35;
         for (const cell of pieceCells(p.type, p.rot, p.x, gy)) {
           const px = toPx(cell);
-          ctx.fillStyle = alpha(color, 0.12);
-          ctx.fillRect(px.x + 1, px.y + 1, c - 2, c - 2);
-          ctx.strokeStyle = alpha(color, 0.7);
-          ctx.lineWidth = Math.max(1.5, c * 0.06);
-          ctx.strokeRect(px.x + 2, px.y + 2, c - 4, c - 4);
+          ctx.fillStyle = alpha(color, 0.22);
+          ctx.fillRect(px.x, px.y, c, c);
+          ctx.strokeStyle = alpha(color, 0.6);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px.x + 1.5, px.y + 1.5, c - 3, c - 3);
         }
-        ctx.restore();
       }
       for (const cell of pieceCells(p.type, p.rot, p.x, p.y)) {
         const px = toPx(cell);
@@ -250,12 +238,8 @@ export class Renderer {
       for (const row of f.rows) {
         const py = toPx({ x: 0, y: row }).y;
         const half = (W / 2) * spread;
-        ctx.save();
-        ctx.shadowColor = f.color;
-        ctx.shadowBlur = c * 0.8;
-        ctx.fillStyle = alpha(f.color === '#ffffff' ? '#ffffff' : f.color, 0.75 * k);
+        ctx.fillStyle = alpha(f.color === '#ffffff' ? '#ffffff' : f.color, 0.85 * k);
         ctx.fillRect(bx + W / 2 - half, py + c * (0.5 - 0.5 * k), half * 2, c * k);
-        ctx.restore();
       }
     }
 
@@ -272,46 +256,25 @@ export class Renderer {
       ctx.fillRect(px - s / 2, py - s / 2, s, s);
     }
 
-    // 테두리: 네온 선 (위험하면 빨갛게 맥박)
-    let edgeA: string = UI.edgeA;
-    let edgeB: string = UI.edgeB;
-    let glow = 0.55;
-    if (danger) {
-      edgeA = edgeB = UI.danger;
-      glow = 0.6 + 0.4 * Math.sin(now / 120);
-    }
-    if (view.flash) {
-      const t = (now - view.flash.at) / 450;
-      if (t < 1) {
-        edgeA = edgeB = view.flash.color;
-        glow = 1;
-      }
-    }
-    const edge = ctx.createLinearGradient(bx, by + H, bx + W, by);
-    edge.addColorStop(0, edgeA);
-    edge.addColorStop(1, edgeB);
-    ctx.save();
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = Math.max(2, c * 0.09);
-    ctx.shadowColor = edgeA;
-    ctx.shadowBlur = c * 0.6 * glow;
-    ctx.beginPath();
-    ctx.moveTo(bx - 2, by - c * 0.4);
-    ctx.lineTo(bx - 2, by + H + 2);
-    ctx.lineTo(bx + W + 2, by + H + 2);
-    ctx.lineTo(bx + W + 2, by - c * 0.4);
-    ctx.stroke();
-    ctx.restore();
+    // 테두리: 단단한 선 (위험하면 빨갛게 깜빡, 피드백 때 그 색)
+    let frame = UI.frame;
+    if (danger && Math.sin(now / 110) > -0.2) frame = UI.danger;
+    if (view.flash && (now - view.flash.at) / 450 < 1) frame = view.flash.color;
+    const lw = Math.max(2, Math.round(c * 0.1));
+    ctx.fillStyle = frame;
+    ctx.fillRect(bx - lw, by, lw, H + lw);
+    ctx.fillRect(bx + W, by, lw, H + lw);
+    ctx.fillRect(bx - lw, by + H, W + lw * 2, lw);
 
     if (state.over) {
-      ctx.fillStyle = 'rgba(6, 6, 14, 0.78)';
+      ctx.fillStyle = 'rgba(9, 9, 12, 0.82)';
       ctx.fillRect(bx, by, W, H);
-      this.glowText('GAME OVER', bx + W / 2, by + H / 2, UI.danger, c * 1.2, 'center');
+      this.bold('GAME OVER', bx + W / 2, by + H / 2, UI.danger, c * 1.2, 'center');
       this.text('R 키로 다시 시작', bx + W / 2, by + H / 2 + c * 1.1, UI.panelText, c * 0.5, 'center', '600');
     }
   }
 
-  /** 네온 블록 한 칸 */
+  /** 블록 한 칸 */
   private block(x: number, y: number, color: string, a: number): void {
     this.blocks.draw(this.ctx, x, y, color, a, this.cell);
   }
@@ -319,7 +282,7 @@ export class Renderer {
   // ───────── 옆 패널 ─────────
 
   private label(text: string, x: number, y: number, align: CanvasTextAlign = 'left'): void {
-    this.text(text, x, y, UI.panelText, this.cell * 0.48, align, '800', 0.18);
+    this.text(text, x, y, UI.text, this.cell * 0.6, align, '700', 0.04);
   }
 
   private drawHold(state: GameState, x: number, y: number): void {
@@ -344,30 +307,14 @@ export class Renderer {
     });
   }
 
-  /** 직각 패널 + 모서리 꺾쇠 (오른쪽 위 청록, 왼쪽 아래 분홍) */
+  /** 납작한 패널 */
   private panel(x: number, y: number, w: number, h: number): void {
     const { ctx } = this;
-    const k = this.cell * 0.45;
-    ctx.save();
-    ctx.fillStyle = 'rgba(10, 9, 24, 0.75)';
+    ctx.fillStyle = UI.panel;
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = 'rgba(160, 150, 255, 0.16)';
+    ctx.strokeStyle = UI.panelLine;
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = UI.edgeA;
-    ctx.beginPath();
-    ctx.moveTo(x + w - k, y + 1);
-    ctx.lineTo(x + w - 1, y + 1);
-    ctx.lineTo(x + w - 1, y + k);
-    ctx.stroke();
-    ctx.strokeStyle = UI.edgeB;
-    ctx.beginPath();
-    ctx.moveTo(x + 1, y + h - k);
-    ctx.lineTo(x + 1, y + h - 1);
-    ctx.lineTo(x + k, y + h - 1);
-    ctx.stroke();
-    ctx.restore();
   }
 
   /** 미리보기용 작은 블록 (중심 좌표 기준) */
@@ -394,7 +341,7 @@ export class Renderer {
     const base = by + H + c * 1.9;
 
     // 판 아래: PPS · 시간 · APM
-    this.glowText(hud.time, bx + W / 2, base, UI.text, c * 1.05, 'center');
+    this.bold(hud.time, bx + W / 2, base, UI.text, c * 1.1, 'center');
     this.stat('PPS', hud.pps, bx + c * 0.1, base, 'left');
     this.stat('APM', hud.apm, bx + W - c * 0.1, base, 'right');
 
@@ -402,13 +349,13 @@ export class Renderer {
     const lx = SIDE * c - c * 0.1;
     let ly = by + H - c * 0.2;
     if (hud.combo >= 1) {
-      this.glowText(`${hud.combo}`, lx, ly, UI.text, c * 1.6, 'right');
-      this.text('COMBO', lx, ly - c * 1.55, UI.panelText, c * 0.45, 'right', '800', 0.18);
+      this.bold(`${hud.combo}`, lx, ly, UI.text, c * 1.6, 'right');
+      this.text('COMBO', lx, ly - c * 1.5, UI.panelText, c * 0.5, 'right', '700', 0.04);
       ly -= c * 2.4;
     }
     if (hud.b2b >= 1) {
-      this.glowText(`×${hud.b2b}`, lx, ly, hud.b2b >= 4 ? UI.gold : UI.accent2, c * 1.35, 'right');
-      this.text(hud.b2b >= 4 ? 'B2B · SURGE' : 'B2B', lx, ly - c * 1.35, UI.panelText, c * 0.45, 'right', '800', 0.18);
+      this.bold(`×${hud.b2b}`, lx, ly, hud.b2b >= 4 ? UI.accent : UI.text, c * 1.35, 'right');
+      this.text(hud.b2b >= 4 ? 'B2B · SURGE' : 'B2B', lx, ly - c * 1.3, UI.panelText, c * 0.5, 'right', '700', 0.04);
     }
 
     // 오른쪽 아래: 블록 · 줄 · 공격 · KPP
@@ -421,15 +368,15 @@ export class Renderer {
     ];
     rows.forEach(([k, v], i) => {
       const y = by + H - c * 0.2 - (rows.length - 1 - i) * c * 1.15;
-      this.text(k, rx + c * 0.1, y, UI.panelText, c * 0.42, 'left', '700');
-      this.text(v, rx + (SIDE - 0.7) * c, y, UI.text, c * 0.62, 'right', '800');
+      this.text(k, rx + c * 0.1, y, UI.panelText, c * 0.46, 'left', '700');
+      this.text(v, rx + (SIDE - 0.7) * c, y, UI.text, c * 0.66, 'right', '700');
     });
   }
 
   private stat(k: string, v: string, x: number, y: number, align: CanvasTextAlign): void {
     const c = this.cell;
-    this.text(k, x, y - c * 0.75, UI.panelText, c * 0.42, align, '800', 0.18);
-    this.text(v, x, y, UI.text, c * 0.72, align, '800');
+    this.text(k, x, y - c * 0.78, UI.panelText, c * 0.46, align, '700', 0.04);
+    this.text(v, x, y, UI.text, c * 0.76, align, '700');
   }
 
   private drawPopups(view: View, x: number, y: number): void {
@@ -448,7 +395,7 @@ export class Renderer {
         this.ctx.globalAlpha = a;
         this.ctx.translate(right, yy - size / 2);
         this.ctx.scale(pop, pop);
-        this.glowText(line.text, 0, size / 2, line.color, size, 'right');
+        this.bold(line.text, 0, size / 2, line.color, size, 'right');
         this.ctx.restore();
         offset += size * 1.25;
       }
@@ -467,19 +414,27 @@ export class Renderer {
       this.ctx.translate(bx + (BOARD_WIDTH * c) / 2, by + VISIBLE_HEIGHT * c * 0.42);
       const s = 0.6 + 0.4 * easeOutBack(t);
       this.ctx.scale(s, s);
-      this.glowText(b.text, 0, 0, b.color, c * 1.25, 'center');
+      this.bold(b.text, 0, 0, b.color, c * 1.25, 'center');
       this.ctx.restore();
     }
   }
 
   // ───────── 도구 ─────────
 
-  private glowText(t: string, x: number, y: number, color: string, size: number, align: CanvasTextAlign): void {
+  /** 굵은 글 + 어두운 외곽선 (판 위에서도 읽히게) */
+  private bold(t: string, x: number, y: number, color: string, size: number, align: CanvasTextAlign): void {
     const { ctx } = this;
     ctx.save();
-    ctx.shadowColor = color;
-    ctx.shadowBlur = size * 0.5;
-    this.text(t, x, y, color, size, align, '900', 0.02);
+    ctx.font = `700 ${Math.round(size)}px ${this.font}`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'alphabetic';
+    if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2, size * 0.14);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
     ctx.restore();
   }
 

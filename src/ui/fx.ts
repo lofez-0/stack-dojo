@@ -84,7 +84,7 @@ export class Fx {
       this.pulses.push({ color: PIECE_COLORS[clear.spinPiece ?? p.type], at: now, power: 0.4 });
     }
     if (clear.perfectClear) {
-      this.bigTexts.push({ text: 'PERFECT CLEAR', color: '#ffd23f', at: now });
+      this.bigTexts.push({ text: 'PERFECT CLEAR', color: '#ffb020', at: now });
       this.shake(now, 10, 0, 1);
     }
     if (clear.surge.length) this.shake(now, 9, rand(-1, 1), 0.5);

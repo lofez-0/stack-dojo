@@ -1,7 +1,7 @@
 /**
  * 메인 메뉴 구성: 카테고리 몇 개 → 그 안의 훈련 항목.
  * 그림(art)은 10칸 너비 문자 격자, 위쪽 줄이 먼저.
- * 대문자 I O T S Z J L X = 블록, 소문자 = 목표 자리(빛나는 테두리), '.' = 빈칸.
+ * 대문자 I O T S Z J L X = 블록, 소문자 = 목표 자리(테두리), '.' = 빈칸.
  */
 export interface Art {
   rows: string[];
@@ -71,7 +71,7 @@ export const CATEGORIES: Category[] = [
     name: '플레이',
     en: 'PLAY',
     desc: '되돌리기가 있는 자유 연습과 속도 도전',
-    color: '#2ee6ff',
+    color: '#35bdd3',
     art: ART.free,
     items: [
       { id: 'free', name: '자유 연습', desc: '되돌리기·실시간 통계로 마음껏 쌓기', levels: '무제한', screen: 'free', stage: 2, art: ART.free },
@@ -83,7 +83,7 @@ export const CATEGORIES: Category[] = [
     name: '수련',
     en: 'TRAINING',
     desc: '기술 하나씩 레벨을 올리며 집중 훈련',
-    color: '#c15bff',
+    color: '#9c4fd0',
     art: ART.tspin,
     items: [
       { id: 'finesse', name: '파이네스', desc: '최소 입력으로 놓는 손버릇 만들기', levels: '12레벨', screen: null, stage: 3, art: ART.finesse },
@@ -98,7 +98,7 @@ export const CATEGORIES: Category[] = [
     name: '빌드',
     en: 'BUILDS',
     desc: '오프너 모양을 보기 → 흐리게 → 숨김으로 외우기',
-    color: '#ff9a3d',
+    color: '#e07c2b',
     art: ART.tki,
     items: [
       { id: 'tki', name: 'TKI-3', desc: '가장 기본인 TSD 오프너와 후속 모양', levels: '레벨 1~4', screen: null, stage: 4, art: ART.tki },

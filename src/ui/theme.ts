@@ -1,28 +1,32 @@
 import type { PieceType } from '../core/types';
 
-/** 블록 색: 네온 톤 (stack-dojo 고유 팔레트) */
+/** 블록 색: 채도를 조금 눌러 납작하게 칠한 stack-dojo 고유 팔레트 */
 export const PIECE_COLORS: Record<PieceType | 'X', string> = {
-  I: '#2ee6ff',
-  O: '#ffd23f',
-  T: '#c15bff',
-  S: '#4dff88',
-  Z: '#ff4d6a',
-  J: '#4f7bff',
-  L: '#ff9a3d',
-  X: '#5b6178',
+  I: '#35bdd3',
+  O: '#e8b52e',
+  T: '#9c4fd0',
+  S: '#5bb544',
+  Z: '#d6434c',
+  J: '#3f66cc',
+  L: '#e07c2b',
+  X: '#5c5d66',
 };
 
+/** 캔버스 글꼴: 숫자·영문은 좁고 굵은 글꼴, 한글은 시스템 글꼴 */
+export const FONT_DISPLAY = "'Bahnschrift', 'DIN Alternate', 'Arial Narrow', 'Malgun Gothic', sans-serif";
+
 export const UI = {
-  boardBg: 'rgba(6, 6, 14, 0.86)',
-  gridLine: 'rgba(140, 150, 255, 0.07)',
-  edgeA: '#2ee6ff',
-  edgeB: '#ff4fd8',
-  panelText: '#8b8fb5',
-  text: '#f1f0ff',
-  accent: '#ff4fd8',
-  accent2: '#2ee6ff',
-  gold: '#ffd23f',
-  danger: '#ff3d5e',
+  boardBg: '#09090c',
+  gridLine: 'rgba(255, 255, 255, 0.05)',
+  frame: '#c9cad3',
+  panel: '#141419',
+  panelLine: '#2a2a33',
+  panelText: '#8d8f9c',
+  text: '#f2f2f5',
+  accent: '#ffb020',
+  accent2: '#35bdd3',
+  gold: '#e8b52e',
+  danger: '#e5484d',
 };
 
 /** 셀 값(1~8) → 색 */
