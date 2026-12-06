@@ -9,7 +9,7 @@
   --pink: #ff4fd8;
   --gold: #ffd23f;
   --danger: #ff3d5e;
-  --radius: 14px;
+  --radius: 0;
   color-scheme: dark;
 }
 
@@ -132,7 +132,7 @@ button {
 
 .logo-mark i,
 .hero-mark i {
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--cyan);
   box-shadow: 0 0 10px var(--cyan);
 }
@@ -166,7 +166,7 @@ button {
   border: 1px solid var(--line);
   background: var(--panel);
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 14px;
   font-weight: 600;
   transition:
@@ -178,6 +178,26 @@ button {
 .btn:hover:not(:disabled) {
   border-color: var(--cyan);
   box-shadow: 0 0 14px rgba(46, 230, 255, 0.35);
+}
+
+/* 직각 꺾쇠 장식: 오른쪽 위는 청록, 왼쪽 아래는 분홍 */
+.btn.primary,
+.modal {
+  position: relative;
+}
+
+.btn.primary::after,
+.track-row:not(:disabled)::after,
+.modal::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) right top / 12px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) right top / 2px 12px no-repeat,
+    linear-gradient(var(--pink), var(--pink)) left bottom / 12px 2px no-repeat,
+    linear-gradient(var(--pink), var(--pink)) left bottom / 2px 12px no-repeat;
 }
 
 .btn.primary {
@@ -197,7 +217,7 @@ kbd {
   display: inline-block;
   min-width: 22px;
   padding: 1px 7px;
-  border-radius: 6px;
+  border-radius: 0;
   border: 1px solid rgba(160, 150, 255, 0.3);
   border-bottom-width: 2px;
   background: rgba(160, 150, 255, 0.08);
@@ -231,7 +251,7 @@ kbd {
 }
 
 .hero-mark i {
-  border-radius: 7px;
+  border-radius: 0;
 }
 
 .menu-hero h1 {
@@ -271,7 +291,7 @@ kbd {
   text-align: left;
   border: 1px solid var(--line);
   border-left: 0;
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border-radius: 0;
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, transparent), var(--panel) 40%);
   position: relative;
   transition:
@@ -431,7 +451,7 @@ kbd {
   width: min(740px, 100%);
   background: linear-gradient(180deg, rgba(22, 18, 50, 0.96), rgba(10, 8, 26, 0.98));
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 0;
   padding: 24px 28px 28px;
   box-shadow:
     0 0 0 1px rgba(46, 230, 255, 0.08),
@@ -516,7 +536,7 @@ kbd {
   background: rgba(5, 4, 12, 0.8);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 6px 8px;
   font: inherit;
 }
@@ -536,7 +556,7 @@ kbd {
   align-items: center;
   gap: 6px;
   padding: 3px 4px 3px 9px;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid rgba(160, 150, 255, 0.3);
   background: rgba(160, 150, 255, 0.08);
   font-size: 13px;

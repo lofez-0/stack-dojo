@@ -385,14 +385,28 @@ export class Renderer {
     });
   }
 
+  /** 직각 패널 + 모서리 꺾쇠 (오른쪽 위 청록, 왼쪽 아래 분홍) */
   private panel(x: number, y: number, w: number, h: number): void {
     const { ctx } = this;
+    const k = this.cell * 0.45;
     ctx.save();
     ctx.fillStyle = 'rgba(10, 9, 24, 0.75)';
+    ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = 'rgba(160, 150, 255, 0.16)';
-    ctx.lineWidth = 1.5;
-    this.roundRect(x, y, w, h, this.cell * 0.3);
-    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = UI.edgeA;
+    ctx.beginPath();
+    ctx.moveTo(x + w - k, y + 1);
+    ctx.lineTo(x + w - 1, y + 1);
+    ctx.lineTo(x + w - 1, y + k);
+    ctx.stroke();
+    ctx.strokeStyle = UI.edgeB;
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + h - k);
+    ctx.lineTo(x + 1, y + h - 1);
+    ctx.lineTo(x + k, y + h - 1);
     ctx.stroke();
     ctx.restore();
   }
@@ -518,16 +532,5 @@ export class Renderer {
     ctx.textBaseline = 'alphabetic';
     if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${(size * spacing).toFixed(1)}px`;
     ctx.fillText(t, x, y);
-  }
-
-  private roundRect(x: number, y: number, w: number, h: number, r: number): void {
-    const { ctx } = this;
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
   }
 }
