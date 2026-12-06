@@ -49,10 +49,27 @@ describe('T-스핀', () => {
     expect(detectSpin(board, p, DEFAULT_RULES).spin).toBe('mini');
   });
 
-  it('마지막 킥(TST 킥)으로 들어온 미니 모양은 정식 T-스핀', () => {
-    const board = boardFromRows(['X.........', '...XXXXXXX']);
-    const p: ActivePiece = { type: 'T', rot: 0, x: 0, y: 1, lastKick: 4, lastRotate: 'cw' };
-    expect(detectSpin(board, p, DEFAULT_RULES).spin).toBe('full');
+  // 0열에 세운 T(오른쪽을 봄): 뒤쪽 모서리는 벽, 앞쪽 모서리는 아래 하나만 막힘
+  const FIN = boardFromRows(['.X........']);
+  const finT = (lastKick: number, lastRotate: 'cw' | '180'): ActivePiece => ({
+    type: 'T', rot: 1, x: -1, y: 2, lastKick, lastRotate,
+  });
+
+  it('미니 모양이라도 0/2 → R/L 다섯 번째 킥(TST 킥)으로 들어오면 정식 T-스핀', () => {
+    expect(detectSpin(FIN, finT(0, 'cw'), DEFAULT_RULES).spin).toBe('mini');
+    expect(detectSpin(FIN, finT(4, 'cw'), DEFAULT_RULES).spin).toBe('full');
+  });
+
+  it('180도 회전의 다섯 번째 킥은 TST 킥이 아니다', () => {
+    expect(detectSpin(FIN, finT(4, '180'), DEFAULT_RULES).spin).toBe('mini');
+  });
+
+  it('3코너가 아니어도 꼼짝 못 하는 T는 미니 (all-mini+)', () => {
+    // 위를 본 T가 꼭 맞는 구멍: 아래 두 모서리가 비어 모서리 2개뿐이지만 움직일 수 없음
+    const board = boardFromRows(['XX.XXXXXXX', 'X...XXXXXX', 'X.X.XXXXXX']);
+    const p: ActivePiece = { type: 'T', rot: 0, x: 1, y: 2, lastKick: 0, lastRotate: 'cw' };
+    expect(detectSpin(board, p, DEFAULT_RULES).spin).toBe('mini');
+    expect(detectSpin(board, p, { ...DEFAULT_RULES, spinRule: 'T-only' }).spin).toBe('none');
   });
 
   it('모서리가 두 개 이하면 스핀이 아니다', () => {

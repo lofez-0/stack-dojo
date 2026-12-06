@@ -35,13 +35,13 @@ describe('블록 모양', () => {
     expect(xs(3)).toEqual([1]);
   });
 
-  it('모든 블록이 판 위 3~6열, 보이는 판 바로 위에 나타난다', () => {
+  it('모든 블록이 3~6열, 보이는 판에서 한 줄 띄운 21행부터 나타난다 (TETR.IO)', () => {
     for (const type of PIECES) {
       const s = newGame({ queue: [type] });
       const cells = pieceCells(type, 0, active(s).x, active(s).y);
       expect(Math.min(...cells.map((c) => c.x))).toBeGreaterThanOrEqual(3);
       expect(Math.max(...cells.map((c) => c.x))).toBeLessThanOrEqual(6);
-      expect(Math.min(...cells.map((c) => c.y))).toBe(20);
+      expect(Math.min(...cells.map((c) => c.y))).toBe(21);
     }
   });
 });

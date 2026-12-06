@@ -39,9 +39,12 @@ export function pieceCells(type: PieceType, rot: Rotation, x: number, y: number)
   return SHAPES[type][rot]!.map(([c, r]) => ({ x: x + c, y: y - r }));
 }
 
-/** 생성 위치: 상자 왼쪽이 3열, 상자 위가 21행 → 블록은 보이는 판 바로 위(20~21행)에 나타난다 */
+/**
+ * 생성 위치 (TETR.IO): 상자 왼쪽이 3열, 상자 위가 22행.
+ * 블록의 아랫면이 21행(0부터 셈)에 오고, 보이는 판(0~19행) 바로 위 20행은 비어 있다.
+ */
 export const SPAWN_X = 3;
-export const SPAWN_Y = 21;
+export const SPAWN_Y = 22;
 
 /** 보드 셀 값 (1~7) */
 export function pieceValue(type: PieceType): number {

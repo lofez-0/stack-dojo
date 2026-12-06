@@ -39,6 +39,12 @@ export type SpinKind = 'none' | 'mini' | 'full';
 export type SpinRule = 'T-only' | 'all-mini';
 
 export interface RuleConfig {
+  /** 고정까지 기다리는 시간 (TETR.IO 30프레임) */
+  lockDelayMs: number;
+  /** 바닥에 닿은 뒤 이동·회전으로 락 딜레이를 다시 늘릴 수 있는 횟수 */
+  lockResets: number;
+  /** 중력: 프레임(1/60초)당 내려가는 칸 수 */
+  gravity: number;
   /** 다음 블록 미리보기 개수 */
   previews: number;
   holdEnabled: boolean;
@@ -48,6 +54,9 @@ export interface RuleConfig {
 }
 
 export const DEFAULT_RULES: RuleConfig = {
+  lockDelayMs: 500,
+  lockResets: 15,
+  gravity: 0.02,
   previews: 5,
   holdEnabled: true,
   allow180: true,
@@ -64,8 +73,12 @@ export interface ClearInfo {
   b2b: number;
   /** 이 클리어 뒤의 콤보 수 (-1 = 없음) */
   combo: number;
-  /** 보낸 줄 수 */
+  /** 이 클리어로 보낸 줄 수 (서지·PC 포함) */
   attack: number;
+  /** B2B가 끊길 때 터진 서지 공격 (3개로 나눠 보냄, 없으면 빈 배열) */
+  surge: number[];
+  /** 지운 줄 중 쓰레기 줄 수 */
+  garbageCleared: number;
 }
 
 export interface Placement {

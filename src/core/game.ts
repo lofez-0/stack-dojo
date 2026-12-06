@@ -128,9 +128,16 @@ function lockActive(s: GameState): StepResult {
   const { spin, piece: spinPiece } = detectSpin(s.board, p, s.rules);
   const cells = pieceCells(p.type, p.rot, p.x, p.y);
   const placed = placePiece(s.board, p.type, p.rot, p.x, p.y);
-  const { board, lines } = clearLines(placed);
+  const { board, lines, garbage } = clearLines(placed);
   const perfectClear = lines > 0 && isBoardEmpty(board);
-  const result = computeAttack({ lines, spin, perfectClear, b2b: s.b2b, combo: s.combo });
+  const result = computeAttack({
+    lines,
+    spin,
+    perfectClear,
+    garbageCleared: garbage,
+    b2b: s.b2b,
+    combo: s.combo,
+  });
   const placement: Placement = {
     type: p.type,
     rot: p.rot,
@@ -145,6 +152,8 @@ function lockActive(s: GameState): StepResult {
       b2b: result.b2b,
       combo: result.combo,
       attack: result.attack,
+      surge: result.surge,
+      garbageCleared: garbage,
     },
   };
   const next: GameState = {
