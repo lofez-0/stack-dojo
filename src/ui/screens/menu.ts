@@ -1,15 +1,45 @@
 import { CATEGORIES, type Art, type Category, type MenuItem } from '../../tracks';
-import { drawArt } from '../art';
+import { ART_ROWS, drawArt } from '../art';
 import { h } from '../dom';
+import { BOARD_WIDTH } from '../../core/types';
 import type { Screen, ScreenContext } from './types';
 
-const CARD_CELL = 17;
-const ITEM_CELL = 21;
+/**
+ * 크기에 맞춰 늘어나는 미니 판 그림.
+ * 그림 칸(wrap)의 크기를 보고 칸 크기를 정해 다시 그린다.
+ * canvas는 absolute라 wrap 크기에 영향을 주지 않는다 (크기 → 그림 → 크기 반복 방지).
+ */
+class ArtBoxes {
+  private boxes = new Map<Element, { cv: HTMLCanvasElement; art: Art; color: string; cell: number }>();
+  private ro = new ResizeObserver((entries) => {
+    for (const e of entries) this.fit(e.target);
+  });
 
-function artCanvas(art: Art, cell: number, color: string): HTMLCanvasElement {
-  const cv = h('canvas', { class: 'art', 'aria-hidden': 'true' });
-  drawArt(cv, art, cell, color);
-  return cv;
+  make(cls: string, art: Art, color: string): HTMLElement {
+    const cv = h('canvas', { class: 'art', 'aria-hidden': 'true' });
+    const wrap = h('span', { class: cls }, cv);
+    this.boxes.set(wrap, { cv, art, color, cell: 0 });
+    this.ro.observe(wrap);
+    return wrap;
+  }
+
+  private fit(wrap: Element) {
+    const box = this.boxes.get(wrap);
+    if (!box) return;
+    const style = getComputedStyle(wrap);
+    const w = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const hgt = wrap.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const cell = Math.max(6, Math.floor(Math.min(w / BOARD_WIDTH, hgt / ART_ROWS)));
+    if (cell === box.cell) return;
+    box.cell = cell;
+    drawArt(box.cv, box.art, cell, box.color);
+  }
+
+  /** 화면에서 빠진 그림은 그만 지켜본다 */
+  clear(): void {
+    this.ro.disconnect();
+    this.boxes.clear();
+  }
 }
 
 /** 주소의 #c/<id> → 카테고리 */
@@ -25,6 +55,8 @@ export function categoryFromHash(hash: string): Category | null {
 export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen {
   const el = h('div', { class: 'menu' });
   let current: Category | null = null;
+  const homeArts = new ArtBoxes();
+  const viewArts = new ArtBoxes();
 
   // ───── 첫 화면: 가로 카테고리 ─────
   const cards = CATEGORIES.map((c, i) => {
@@ -37,7 +69,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
         'data-cat': c.id,
         onclick: () => openCategory(c),
       },
-      h('span', { class: 'cat-art' }, artCanvas(c.art, CARD_CELL, c.color)),
+      homeArts.make('cat-art', c.art, c.color),
       h('span', { class: 'cat-en' }, c.en),
       h('span', { class: 'cat-name' }, c.name),
       h('span', { class: 'cat-desc' }, c.desc),
@@ -88,7 +120,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
         },
         onfocus: (e: Event) => focusCard(e.currentTarget as HTMLElement),
       },
-      h('span', { class: 'item-art' }, artCanvas(it.art, ITEM_CELL, c.color)),
+      viewArts.make('item-art', it.art, c.color),
       h('span', { class: 'item-no' }, String(i + 1).padStart(2, '0')),
       h('span', { class: 'item-name' }, it.name),
       h('span', { class: 'item-desc' }, it.desc),
@@ -225,6 +257,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
   function show(c: Category | null, focusFrom?: string) {
     current = c;
     rail = null;
+    viewArts.clear();
     selected = 0;
     browsing = false;
     el.replaceChildren(c ? categoryView(c) : home);
@@ -293,6 +326,8 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     },
     destroy() {
       window.removeEventListener('keydown', onKeyDown);
+      homeArts.clear();
+      viewArts.clear();
     },
   };
 }
