@@ -178,6 +178,10 @@ interface TrainingMode {
 
 ※ 오프너 모양과 출처는 [docs/research/openers.md](docs/research/openers.md)에 정리했다 (four.lol fumen, harddrop 격자).
 
+빌드 카테고리에는 오프너 **61개**를 둔다 (TSD 14 · TST·캐논 24 · 퍼펙트 클리어 13 · 공중·특수 9 · 쌓기 1).
+각 오프너마다 보기 → 흐리게 → 숨김 3단계로 따로 연습할 수 있고, 위 12레벨은 그중 핵심을 순서대로 묶은 과정이다.
+목록·난이도·판 그림 출처는 [docs/research/openers-catalog.md](docs/research/openers-catalog.md), 앱 자료는 `src/data/openers.ts`.
+
 ### 5.6 퍼펙트 클리어 (10레벨)
 | 등급 | 레벨 | 내용 |
 |---|---|---|

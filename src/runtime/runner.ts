@@ -2,7 +2,8 @@ import { isGrounded, newGame, step } from '../core/game';
 import type { Action, GameEvent, GameState } from '../core/types';
 import { FRAME_MS, SDF_INSTANT, type Control, type Handling } from '../settings';
 
-export type RunnerListener = (event: GameEvent, runner: Runner) => void;
+/** prev는 이 동작 직전 상태 (하드 드롭 궤적 같은 효과에 쓴다) */
+export type RunnerListener = (event: GameEvent, runner: Runner, prev: GameState) => void;
 
 export interface RunnerOptions {
   handling: Handling;
@@ -264,6 +265,7 @@ export class Runner {
 
   private apply(action: Action, now: number): boolean {
     const before = this.spawnState;
+    const prev = this.state;
     const r = step(this.state, action);
     if (!r.ok) return false;
     this.state = r.state;
@@ -279,7 +281,7 @@ export class Runner {
     if (r.events.some((e) => e.type === 'place')) this.spawnState = this.state;
     if (spawned) this.resetPieceTimers(now);
     if (r.state.active === null && !r.state.over) this.endTime = now; // 고정 큐를 다 씀
-    for (const e of r.events) for (const l of this.listeners) l(e, this);
+    for (const e of r.events) for (const l of this.listeners) l(e, this, prev);
     return true;
   }
 

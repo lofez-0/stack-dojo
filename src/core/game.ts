@@ -128,7 +128,7 @@ function lockActive(s: GameState): StepResult {
   const { spin, piece: spinPiece } = detectSpin(s.board, p, s.rules);
   const cells = pieceCells(p.type, p.rot, p.x, p.y);
   const placed = placePiece(s.board, p.type, p.rot, p.x, p.y);
-  const { board, lines, garbage } = clearLines(placed);
+  const { board, lines, garbage, rows } = clearLines(placed);
   const perfectClear = lines > 0 && isBoardEmpty(board);
   const result = computeAttack({
     lines,
@@ -154,6 +154,7 @@ function lockActive(s: GameState): StepResult {
       attack: result.attack,
       surge: result.surge,
       garbageCleared: garbage,
+      clearedRows: rows,
     },
   };
   const next: GameState = {

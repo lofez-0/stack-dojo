@@ -51,22 +51,24 @@ export function isRowFull(board: Board, y: number): boolean {
   return true;
 }
 
-/** 꽉 찬 줄을 지운 새 보드, 지운 줄 수, 그중 쓰레기가 섞인 줄 수 */
-export function clearLines(board: Board): { board: Board; lines: number; garbage: number } {
+/** 꽉 찬 줄을 지운 새 보드, 지운 줄 수, 그중 쓰레기가 섞인 줄 수, 지운 줄 번호 */
+export function clearLines(board: Board): { board: Board; lines: number; garbage: number; rows: number[] } {
   const next = new Uint8Array(board.length);
   let write = 0;
   let lines = 0;
   let garbage = 0;
+  const rows: number[] = [];
   for (let y = 0; y < BOARD_HEIGHT; y++) {
     if (isRowFull(board, y)) {
       lines++;
+      rows.push(y);
       if (board.subarray(y * BOARD_WIDTH, (y + 1) * BOARD_WIDTH).includes(GARBAGE)) garbage++;
       continue;
     }
     next.set(board.subarray(y * BOARD_WIDTH, (y + 1) * BOARD_WIDTH), write * BOARD_WIDTH);
     write++;
   }
-  return { board: lines ? next : board, lines, garbage };
+  return { board: lines ? next : board, lines, garbage, rows };
 }
 
 export function isBoardEmpty(board: Board): boolean {

@@ -20,7 +20,7 @@ npm run typecheck  # 타입 검사
 | `src/core` | 게임 규칙 엔진 (DOM 없는 순수 함수) |
 | `src/analysis` | 탐색기 (도달 가능한 자리, 스핀 검증) |
 | `src/runtime` | 시간·키 입력 → 엔진 동작 (DAS·ARR·SDF·락 딜레이) |
-| `src/ui` | Canvas 렌더러, 화면(메뉴·자유 연습·설정) |
+| `src/ui` | Canvas 렌더러·네온 블록·메뉴 그림, 화면(메뉴·자유 연습·설정) |
 | `src/settings.ts` | 핸들링·키 배치·규칙 설정과 저장 |
 | `tests` | 규칙·입력·문구 테스트 (Vitest) |
 
