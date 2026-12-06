@@ -2,8 +2,9 @@ import { stackHeight } from '../core/board';
 import { dropY, previews } from '../core/game';
 import { pieceCells } from '../core/pieces';
 import { BOARD_WIDTH, VISIBLE_HEIGHT, type GameState, type PieceType, type Point } from '../core/types';
+import { BlockPainter } from './blocks';
 import type { Fx } from './fx';
-import { alpha, cellColor, PIECE_COLORS, shade, UI } from './theme';
+import { alpha, cellColor, PIECE_COLORS, UI } from './theme';
 
 /** 판 위에 겹쳐 그릴 목표·힌트 칸 */
 export interface Overlay {
@@ -69,8 +70,7 @@ export class Renderer {
   private readonly font: string;
   private cell = 30;
   private dpr = 1;
-  /** 색·크기별 네온 블록 그림 */
-  private sprites = new Map<string, HTMLCanvasElement>();
+  private readonly blocks = new BlockPainter();
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
@@ -81,7 +81,7 @@ export class Renderer {
   fit(maxWidth: number, maxHeight: number): void {
     const cell = Math.max(12, Math.floor(Math.min(maxWidth / LAYOUT.width, maxHeight / LAYOUT.height)));
     this.dpr = window.devicePixelRatio || 1;
-    if (cell !== this.cell) this.sprites.clear();
+    this.blocks.setDpr(this.dpr);
     this.cell = cell;
     const w = Math.round(LAYOUT.width * cell);
     const h = Math.round(LAYOUT.height * cell);
@@ -311,50 +311,9 @@ export class Renderer {
     }
   }
 
-  /** 네온 블록 한 칸 (색·크기별로 한 번 그려 두고 재사용) */
+  /** 네온 블록 한 칸 */
   private block(x: number, y: number, color: string, a: number): void {
-    const c = this.cell;
-    const key = `${color}|${c}`;
-    let sprite = this.sprites.get(key);
-    if (!sprite) {
-      sprite = this.makeSprite(color, c);
-      this.sprites.set(key, sprite);
-    }
-    const pad = Math.ceil(c * 0.5);
-    this.ctx.globalAlpha = a;
-    this.ctx.drawImage(sprite, x - pad, y - pad, c + pad * 2, c + pad * 2);
-    this.ctx.globalAlpha = 1;
-  }
-
-  private makeSprite(color: string, c: number): HTMLCanvasElement {
-    const pad = Math.ceil(c * 0.5);
-    const size = c + pad * 2;
-    const cv = document.createElement('canvas');
-    cv.width = Math.ceil(size * this.dpr);
-    cv.height = Math.ceil(size * this.dpr);
-    const g = cv.getContext('2d')!;
-    g.scale(this.dpr, this.dpr);
-    // 바깥 빛
-    g.shadowColor = color;
-    g.shadowBlur = c * 0.45;
-    g.fillStyle = alpha(color.startsWith('#') ? color : '#888888', 0.45);
-    g.fillRect(pad + 1, pad + 1, c - 2, c - 2);
-    g.shadowBlur = 0;
-    // 몸통: 위가 밝은 유리
-    const body = g.createLinearGradient(0, pad, 0, pad + c);
-    body.addColorStop(0, shade(color.startsWith('#') ? color : '#888888', 0.28));
-    body.addColorStop(0.55, color);
-    body.addColorStop(1, shade(color.startsWith('#') ? color : '#888888', -0.3));
-    g.fillStyle = body;
-    g.fillRect(pad + 1, pad + 1, c - 2, c - 2);
-    // 안쪽 어두운 면 → 테두리만 밝게 보이는 네온관 느낌
-    const inset = Math.max(2, c * 0.2);
-    g.fillStyle = 'rgba(8, 6, 20, 0.28)';
-    g.fillRect(pad + inset, pad + inset, c - inset * 2, c - inset * 2);
-    // 윗면 반사
-    g.fillStyle = 'rgba(255,255,255,0.35)';
-    g.fillRect(pad + 1, pad + 1, c - 2, Math.max(1, c * 0.07));
-    return cv;
+    this.blocks.draw(this.ctx, x, y, color, a, this.cell);
   }
 
   // ───────── 옆 패널 ─────────

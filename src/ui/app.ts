@@ -1,13 +1,14 @@
 import { loadSettings, saveSettings, type Settings } from '../settings';
 import { h } from './dom';
 import { freePlayScreen } from './screens/freeplay';
-import { menuScreen } from './screens/menu';
+import { categoryFromHash, menuScreen } from './screens/menu';
 import { openSettings } from './screens/settings';
 import type { Screen, ScreenContext, ScreenId } from './screens/types';
 
 export function startApp(root: HTMLElement): void {
   let settings: Settings = loadSettings();
   let screen: Screen | null = null;
+  let screenId: ScreenId | null = null;
   let modal = false;
 
   const main = h('main', { style: 'flex: 1; display: flex; flex-direction: column; min-height: 0' });
@@ -27,13 +28,27 @@ export function startApp(root: HTMLElement): void {
     go,
   };
 
-  function go(id: ScreenId) {
+  /** 주소(#)가 화면을 정한다: '' = 메뉴, #c/<id> = 메뉴의 카테고리, #free = 자유 연습 */
+  function route() {
+    const hash = location.hash;
+    const id: ScreenId = hash === '#free' ? 'free' : 'menu';
+    const sub = id === 'menu' ? (categoryFromHash(hash)?.id ?? null) : null;
+    if (id === screenId && screen?.navigate) {
+      screen.navigate(sub);
+      return;
+    }
     screen?.destroy();
-    screen = id === 'free' ? freePlayScreen(ctx) : menuScreen(ctx);
+    screenId = id;
+    screen = id === 'free' ? freePlayScreen(ctx) : menuScreen(ctx, categoryFromHash(hash));
     main.replaceChildren(screen.el);
     screen.mount();
     menuBtn.style.visibility = id === 'menu' ? 'hidden' : 'visible';
-    location.hash = id === 'menu' ? '' : id;
+  }
+
+  function go(id: ScreenId) {
+    const target = id === 'menu' ? '' : `#${id}`;
+    if (location.hash === target) route();
+    else location.hash = target;
   }
 
   function showSettings() {
@@ -53,5 +68,6 @@ export function startApp(root: HTMLElement): void {
     );
   }
 
-  go(location.hash === '#free' ? 'free' : 'menu');
+  window.addEventListener('hashchange', route);
+  route();
 }

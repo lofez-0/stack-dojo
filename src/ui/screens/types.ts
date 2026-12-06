@@ -15,4 +15,6 @@ export interface Screen {
   settingsChanged?(settings: Settings): void;
   /** 설정 창이 열릴 때 */
   pause?(): void;
+  /** 같은 화면 안에서 주소(#)만 바뀔 때 (예: 메뉴의 카테고리) */
+  navigate?(sub: string | null): void;
 }
