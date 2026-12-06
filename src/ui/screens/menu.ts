@@ -4,7 +4,7 @@ import { h } from '../dom';
 import type { Screen, ScreenContext } from './types';
 
 const CARD_CELL = 17;
-const ROW_CELL = 11;
+const ITEM_CELL = 21;
 
 function artCanvas(art: Art, cell: number, color: string): HTMLCanvasElement {
   const cv = h('canvas', { class: 'art', 'aria-hidden': 'true' });
@@ -20,7 +20,7 @@ export function categoryFromHash(hash: string): Category | null {
 
 /**
  * 메인 메뉴: 처음엔 카테고리를 가로로 보여 주고,
- * 하나를 고르면 그 안의 항목을 그림과 함께 세로로 보여 준다.
+ * 하나를 고르면 그 안의 항목을 세로로 긴 카드로 보여 주고 옆으로 넘긴다.
  */
 export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen {
   const el = h('div', { class: 'menu' });
@@ -63,33 +63,40 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     h('p', { class: 'menu-keys' }, h('kbd', {}, '←'), h('kbd', {}, '→'), ' 고르기 ', h('kbd', {}, 'Enter'), ' 들어가기'),
   );
 
-  // ───── 카테고리 안: 세로 항목 목록 ─────
-  function itemRow(c: Category, it: MenuItem, i: number): HTMLElement {
+  // ───── 카테고리 안: 세로로 긴 카드를 옆으로 넘기기 ─────
+  let rail: HTMLElement | null = null;
+  let counter: HTMLElement | null = null;
+  let prevBtn: HTMLButtonElement | null = null;
+  let nextBtn: HTMLButtonElement | null = null;
+  /** 고른 카드 번호. 휠로 훑는 중(browsing)이면 보이는 위치를 따른다 */
+  let selected = 0;
+  let browsing = false;
+
+  const railCards = () => (rail ? [...rail.querySelectorAll<HTMLElement>('.item-card')] : []);
+
+  function itemCard(c: Category, it: MenuItem, i: number): HTMLElement {
     const locked = it.screen === null;
     return h(
       'button',
       {
-        class: `item-row${locked ? ' locked' : ''}`,
+        class: `item-card${locked ? ' locked' : ''}`,
         style: `--c: ${c.color}; --i: ${i}`,
         'aria-disabled': locked ? 'true' : 'false',
         onclick: (e: Event) => {
           if (it.screen) ctx.go(it.screen);
           else nudge(e.currentTarget as HTMLElement);
         },
+        onfocus: (e: Event) => focusCard(e.currentTarget as HTMLElement),
       },
-      h('span', { class: 'item-art' }, artCanvas(it.art, ROW_CELL, c.color)),
+      h('span', { class: 'item-art' }, artCanvas(it.art, ITEM_CELL, c.color)),
+      h('span', { class: 'item-no' }, String(i + 1).padStart(2, '0')),
+      h('span', { class: 'item-name' }, it.name),
+      h('span', { class: 'item-desc' }, it.desc),
       h(
         'span',
-        { class: 'item-main' },
-        h('span', { class: 'item-no' }, String(i + 1).padStart(2, '0')),
-        h('span', { class: 'item-name' }, it.name),
-        h('span', { class: 'item-desc' }, it.desc),
-      ),
-      h(
-        'span',
-        { class: 'item-side' },
+        { class: 'item-foot' },
         h('span', { class: 'item-levels' }, it.levels),
-        h('span', { class: 'item-state' }, locked ? `${it.stage}단계 예정` : 'PLAY'),
+        h('span', { class: 'item-state' }, locked ? `${it.stage}단계 예정` : 'PLAY ▶'),
       ),
     );
   }
@@ -107,6 +114,26 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
         t.en,
       ),
     );
+    const r = h('nav', { class: 'item-rail', 'aria-label': `${c.name} 항목` }, ...c.items.map((it, i) => itemCard(c, it, i)));
+    // 마우스 휠(세로)로도 옆으로 넘어가게
+    r.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (r.scrollWidth <= r.clientWidth) return;
+        e.preventDefault();
+        // 휠로 훑어볼 때는 고른 카드를 풀어서 번호가 보이는 위치를 따라가게
+        browsing = true;
+        if (r.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+        r.scrollBy({ left: e.deltaY });
+      },
+      { passive: false },
+    );
+    r.addEventListener('scroll', () => updateCounter());
+    rail = r;
+    prevBtn = h('button', { class: 'rail-arrow', 'aria-label': '이전 항목', onmousedown: keepFocus, onclick: () => step(-1) }, '‹');
+    nextBtn = h('button', { class: 'rail-arrow', 'aria-label': '다음 항목', onmousedown: keepFocus, onclick: () => step(1) }, '›');
+    counter = h('span', { class: 'rail-count' });
     return h(
       'div',
       { class: 'menu-cat', style: `--c: ${c.color}` },
@@ -119,20 +146,93 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       h(
         'header',
         { class: 'cat-head' },
-        h('span', { class: 'cat-en' }, c.en),
-        h('h2', {}, c.name),
-        h('p', {}, c.desc),
+        h('div', { class: 'cat-title' }, h('span', { class: 'cat-en' }, c.en), h('h2', {}, c.name), h('p', {}, c.desc)),
+        h('div', { class: 'rail-nav' }, counter, prevBtn, nextBtn),
       ),
-      h('nav', { class: 'item-list', 'aria-label': `${c.name} 항목` }, ...c.items.map((it, i) => itemRow(c, it, i))),
+      r,
+      h(
+        'p',
+        { class: 'menu-keys' },
+        h('kbd', {}, '←'),
+        h('kbd', {}, '→'),
+        ' 넘기기 ',
+        h('kbd', {}, '↑'),
+        h('kbd', {}, '↓'),
+        ' 카테고리 ',
+        h('kbd', {}, 'Enter'),
+        ' 시작 ',
+        h('kbd', {}, 'Esc'),
+        ' 뒤로',
+      ),
     );
+  }
+
+  const keepFocus = (e: Event) => e.preventDefault();
+
+  /** 줄 왼쪽 끝에 가장 가까운 카드 번호 */
+  function leadIndex(): number {
+    const list = railCards();
+    if (!rail || !list.length) return 0;
+    const pad = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
+    const start = rail.scrollLeft + pad;
+    let best = 0;
+    let dist = Infinity;
+    list.forEach((card, i) => {
+      const d = Math.abs(card.offsetLeft - start);
+      if (d < dist) {
+        dist = d;
+        best = i;
+      }
+    });
+    return best;
+  }
+
+  function updateCounter() {
+    if (!rail || !counter || !prevBtn || !nextBtn) return;
+    const list = railCards();
+    const i = browsing ? leadIndex() : selected;
+    counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+    prevBtn.disabled = i <= 0;
+    nextBtn.disabled = i >= list.length - 1;
+  }
+
+  function focusCard(card: HTMLElement, smooth = true) {
+    if (!rail) return;
+    selected = Math.max(0, railCards().indexOf(card));
+    browsing = false;
+    // 고른 카드를 줄 왼쪽에 맞춘다 (앞 여백 = scroll-padding)
+    const pad = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
+    // 끝을 넘는 값은 브라우저가 무시할 때가 있어 직접 잘라 준다
+    const max = rail.scrollWidth - rail.clientWidth;
+    const left = Math.max(0, Math.min(max, card.offsetLeft - pad));
+    rail.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+    updateCounter();
+  }
+
+  /** 한 장 넘기기: 고른 카드 기준 (휠로 훑는 중이면 맨 앞에 보이는 카드 기준) */
+  function step(dir: number) {
+    const list = railCards();
+    if (!list.length) return;
+    const from = browsing ? leadIndex() : selected;
+    const card = list[Math.min(list.length - 1, Math.max(0, from + dir))];
+    if (!card) return;
+    card.focus({ preventScroll: true });
+    // 창에 포커스가 없으면 focus 이벤트가 안 오므로 직접 옮긴다
+    focusCard(card);
   }
 
   // ───── 전환 ─────
   function show(c: Category | null, focusFrom?: string) {
     current = c;
+    rail = null;
+    selected = 0;
+    browsing = false;
     el.replaceChildren(c ? categoryView(c) : home);
     if (c) {
-      el.querySelector<HTMLElement>('.item-row:not(.locked)')?.focus() ?? el.querySelector<HTMLElement>('.item-row')?.focus();
+      const list = railCards();
+      const first = list.find((x) => !x.classList.contains('locked')) ?? list[0];
+      first?.focus({ preventScroll: true });
+      if (first) focusCard(first, false);
     } else {
       const back = focusFrom ? cards.find((b) => b.dataset.cat === focusFrom) : cards[0];
       back?.focus();
@@ -144,10 +244,10 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     location.hash = c ? `c/${c.id}` : '';
   }
 
-  function nudge(row: HTMLElement) {
-    row.classList.remove('nudge');
-    void row.offsetWidth;
-    row.classList.add('nudge');
+  function nudge(card: HTMLElement) {
+    card.classList.remove('nudge');
+    void card.offsetWidth;
+    card.classList.add('nudge');
   }
 
   // ───── 키보드 ─────
@@ -167,15 +267,14 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       }
       return;
     }
-    const rows = [...el.querySelectorAll<HTMLElement>('.item-row')];
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      moveFocus(rows, e.key === 'ArrowUp' ? -1 : 1);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      step(e.key === 'ArrowLeft' ? -1 : 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
       const i = CATEGORIES.indexOf(current);
       const n = CATEGORIES.length;
-      openCategory(CATEGORIES[(i + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n] ?? null);
+      openCategory(CATEGORIES[(i + (e.key === 'ArrowUp' ? -1 : 1) + n) % n] ?? null);
     } else if (e.key === 'Escape' || e.key === 'Backspace') {
       e.preventDefault();
       openCategory(null);
@@ -189,7 +288,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       window.addEventListener('keydown', onKeyDown);
     },
     navigate(sub: string | null) {
-      const next = sub ? CATEGORIES.find((c) => c.id === sub) ?? null : null;
+      const next = sub ? (CATEGORIES.find((c) => c.id === sub) ?? null) : null;
       if (next !== current) show(next, current?.id);
     },
     destroy() {
