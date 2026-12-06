@@ -20,6 +20,10 @@ export interface MenuItem {
   /** 몇 단계에서 열리는지 */
   stage: number;
   art: Art;
+  /** 카테고리 안의 묶음 id (Category.groups 중 하나) */
+  group?: string;
+  /** 난이도 1~5 (있으면 카드에 별로 표시) */
+  difficulty?: number;
 }
 
 export interface Category {
@@ -30,6 +34,8 @@ export interface Category {
   color: string;
   art: Art;
   items: MenuItem[];
+  /** 항목이 많을 때 나눠 보는 묶음 */
+  groups?: { id: string; name: string }[];
 }
 
 const ART = {

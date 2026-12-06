@@ -275,46 +275,100 @@ kbd {
   line-height: 1.4;
 }
 
-/* ── 첫 화면: 가로 카테고리 카드 ── */
-.cat-grid {
+/* ── 첫 화면: 화면 폭을 채우는 막대를 세로로 쌓은 메뉴 ── */
+.home-list {
   flex: 1;
-  min-height: 380px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(12px, 1.2vw, 24px);
-}
-
-.cat-card {
-  --c: #35bdd3;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  padding: 0;
+  gap: clamp(8px, 1.2vh, 14px);
+}
+
+.home-bar {
+  --c: #35bdd3;
+  flex: 1 1 0;
+  min-height: 88px;
+  max-height: 210px;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: clamp(16px, 2vw, 40px);
+  padding: 0 clamp(16px, 2vw, 36px) 0 0;
   text-align: left;
-  border: 1px solid var(--line);
-  border-bottom: 4px solid var(--c);
-  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+  border-left: 8px solid var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--panel));
   transition:
     transform 0.12s,
     background 0.12s,
     border-color 0.12s;
 }
 
-.cat-card:hover,
-.cat-card:focus-visible {
+.home-bar:hover,
+.home-bar:focus-visible {
   outline: none;
-  transform: translateY(-3px);
-  background: var(--panel2);
-  border-color: var(--line2);
-  border-bottom-color: var(--c);
+  transform: translateX(10px);
+  background: color-mix(in srgb, var(--c) 24%, var(--panel));
+  border-color: color-mix(in srgb, var(--c) 60%, var(--line));
 }
 
-.cat-card:focus-visible {
+.home-bar:focus-visible {
   box-shadow: inset 0 0 0 2px var(--c);
 }
 
+/* 막대 왼쪽 그림: 막대 높이에 맞춰 판 비율(10:8)로 */
+.bar-art {
+  position: relative;
+  align-self: stretch;
+  aspect-ratio: 10 / 8;
+  min-width: 100px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.bar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bar-name {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: clamp(30px, 3vw, 54px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: color-mix(in srgb, var(--c) 35%, #ffffff);
+}
+
+.bar-name small {
+  font-family: var(--display);
+  font-size: 0.42em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--c);
+}
+
+.bar-desc {
+  color: color-mix(in srgb, var(--c) 25%, var(--muted));
+  font-size: clamp(14px, 1.05vw, 19px);
+}
+
+.bar-side {
+  font-family: var(--display);
+  font-size: clamp(13px, 0.95vw, 17px);
+  color: var(--muted);
+}
+
+.bar-go {
+  font-size: clamp(30px, 2.6vw, 48px);
+  line-height: 1;
+  color: var(--c);
+}
+
 /* 그림 칸: 남는 높이를 다 쓰고, 그림은 그 안에 맞춰 커진다 */
-.cat-art,
 .item-art {
   position: relative;
   flex: 1;
@@ -330,42 +384,6 @@ kbd {
   top: 50%;
   transform: translate(-50%, -50%);
   display: block;
-}
-
-.cat-card .cat-en {
-  align-self: flex-start;
-  margin: 14px 18px 0;
-}
-
-.cat-name {
-  margin: 6px 18px 0;
-  font-size: clamp(28px, 2.4vw, 46px);
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.cat-desc {
-  min-height: 2.9em;
-  margin: 4px 18px 0;
-  color: var(--muted);
-  font-size: clamp(14px, 0.95vw, 17px);
-  line-height: 1.45;
-}
-
-.cat-foot {
-  display: flex;
-  justify-content: space-between;
-  margin: 12px 18px 0;
-  padding: 10px 0 14px;
-  border-top: 1px solid var(--line);
-  font-family: var(--display);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.cat-open {
-  color: var(--c);
-  font-weight: 700;
 }
 
 /* ── 카테고리 안 ── */
@@ -471,6 +489,56 @@ kbd {
 .rail-arrow:disabled {
   opacity: 0.3;
   cursor: default;
+}
+
+/* 묶음 필터 (빌드처럼 항목이 많을 때) */
+.group-chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.group-chip kbd {
+  min-width: 18px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.group-chip:hover {
+  color: var(--text);
+  background: var(--panel2);
+}
+
+.group-chip.on {
+  border-color: var(--c);
+  background: var(--c);
+  color: #111;
+}
+
+.group-chip.on kbd {
+  background: rgba(0, 0, 0, 0.18);
+  border-color: rgba(0, 0, 0, 0.3);
+  color: #111;
+}
+
+.group-n {
+  font-family: var(--display);
+  font-weight: 600;
+  opacity: 0.75;
 }
 
 /* 세로로 긴 카드들이 옆으로 이어진 줄 */
@@ -783,8 +851,8 @@ kbd {
 }
 
 @media (max-width: 700px) {
-  .cat-grid {
-    grid-template-columns: 1fr;
+  .bar-side {
+    display: none;
   }
   .cat-bar {
     flex-wrap: wrap;

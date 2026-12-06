@@ -4,6 +4,8 @@ export interface ScreenContext {
   settings(): Settings;
   modalOpen(): boolean;
   go(screen: ScreenId): void;
+  /** 설정 창 열기 */
+  openSettings(): void;
 }
 
 export type ScreenId = 'menu' | 'free';

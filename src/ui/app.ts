@@ -26,6 +26,7 @@ export function startApp(root: HTMLElement): void {
     settings: () => settings,
     modalOpen: () => modal,
     go,
+    openSettings: () => showSettings(),
   };
 
   /** 주소(#)가 화면을 정한다: '' = 메뉴, #c/<id> = 메뉴의 카테고리, #free = 자유 연습 */
