@@ -63,7 +63,7 @@ export const DEFAULT_KEYS: KeyBinds = {
   rotateCCW: ['KeyZ'],
   rotateCW: ['ArrowUp', 'KeyX'],
   rotate180: ['KeyA'],
-  hold: ['ShiftLeft', 'ShiftRight', 'KeyC'],
+  hold: ['KeyC', 'ShiftLeft', 'ShiftRight'],
   undo: ['Ctrl+KeyZ'],
   reset: ['KeyR'],
 };

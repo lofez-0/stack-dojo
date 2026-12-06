@@ -156,6 +156,18 @@ export class Runner {
 
   // ───────── 시간 진행 ─────────
 
+  /** 멈춘 동안(설정 창 등) 흐른 시간을 없던 것으로: 시계·락 딜레이·DAS를 모두 뒤로 민다 */
+  skipTime(now: number): void {
+    const dt = Math.max(0, now - (this.lastUpdate ?? now));
+    this.lastUpdate = now;
+    if (dt === 0) return;
+    if (this.startTime !== null && this.endTime === null) this.startTime += dt;
+    if (this.lockStart !== null) this.lockStart += dt;
+    this.dasAt += dt;
+    this.nextRepeat += dt;
+    this.pauseUntil += dt;
+  }
+
   update(now: number): void {
     const last = this.lastUpdate ?? now;
     this.lastUpdate = now;
