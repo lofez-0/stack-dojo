@@ -51,7 +51,8 @@ describe('오프너 목록', () => {
     expect(o.rows.length).toBeLessThanOrEqual(8);
     for (const row of o.rows) {
       expect(row).toHaveLength(10);
-      expect(row).toMatch(/^[IOTSZJLt.]+$/);
+      // X = 줄이 지워지고 남은 조각 (회색, 블록 검사에서 뺌)
+      expect(row).toMatch(/^[IOTSZJLXiotszjl.]+$/);
     }
     // 블록 글자는 4칸 단위, 같은 글자 덩어리도 4칸 단위 (붙어 있는 같은 블록 여러 개는 8, 12…)
     for (const ch of PIECES) {
@@ -59,8 +60,10 @@ describe('오프너 목록', () => {
       expect(total % 4, `${ch} 칸 수`).toBe(0);
       for (const size of groupSizes(o.rows, ch)) expect(size % 4, `${ch} 덩어리`).toBe(0);
     }
-    // T-스핀 자리는 없거나 T 하나 크기
-    const t = o.rows.join('').split('t').length - 1;
-    expect([0, 4]).toContain(t);
+    // 스핀 자리(소문자)는 없거나 블록 하나 크기
+    for (const ch of PIECES.toLowerCase()) {
+      const n = o.rows.join('').split(ch).length - 1;
+      expect([0, 4], `${ch} 자리`).toContain(n);
+    }
   });
 });
