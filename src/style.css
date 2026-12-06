@@ -719,58 +719,123 @@ kbd {
   gap: 4px;
 }
 
-/* ───────── 설정 ───────── */
-.modal-back {
-  position: fixed;
-  inset: 0;
+/* ───────── 설정 페이지 ───────── */
+.page-bar {
+  flex: none;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 40px 16px;
-  overflow: auto;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 20;
-  animation: fade-in 0.1s ease-out;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: clamp(14px, 2.2vh, 26px);
 }
 
-.modal {
-  width: min(740px, 100%);
-  padding: 22px 26px 26px;
+.page-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-size: clamp(30px, 2.8vw, 48px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.page-title small {
+  font-family: var(--display);
+  font-size: 0.42em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.acc-list {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.acc {
+  border: 1px solid var(--line);
   background: var(--panel);
-  border: 1px solid var(--line2);
-  border-top: 4px solid var(--accent);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
-.modal-head {
+.acc-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(12px, 1.6vh, 18px) clamp(16px, 1.6vw, 28px);
+  border: 0;
+  border-left: 6px solid var(--line2);
+  background: var(--panel2);
+  text-align: left;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
+}
+
+.acc-head:hover {
+  background: var(--panel3);
+  border-left-color: var(--accent);
+}
+
+.acc.open .acc-head {
+  border-left-color: var(--accent);
+}
+
+.acc-arrow {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--bar);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.acc-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: clamp(22px, 1.8vw, 32px);
+  font-weight: 800;
+}
+
+.acc-title small {
+  font-family: var(--display);
+  font-size: 0.5em;
+  font-weight: 700;
+  color: var(--dim);
+}
+
+.acc-sum {
+  justify-self: end;
+  font-family: var(--display);
+  font-size: clamp(13px, 0.9vw, 16px);
+  color: var(--muted);
+  text-align: right;
+}
+
+.acc-body {
+  padding: 8px clamp(16px, 1.6vw, 28px) 16px calc(clamp(16px, 1.6vw, 28px) + 50px);
+}
+
+.note {
+  margin: 8px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page-foot {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: 16px;
+  margin-top: 18px;
 }
 
-.modal h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.modal section {
-  margin-top: 22px;
-}
-
-.modal section > h3 {
-  margin: 0 0 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--text);
-}
-
-.modal .note {
-  margin: 0 0 10px;
-  color: var(--muted);
+.page-note {
+  color: var(--dim);
   font-size: 13px;
 }
 
@@ -844,11 +909,6 @@ kbd {
   color: var(--accent);
 }
 
-.modal-foot {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 24px;
-}
 
 @media (max-width: 700px) {
   .bar-side {
@@ -864,5 +924,8 @@ kbd {
   .row,
   .row.keys {
     grid-template-columns: 1fr;
+  }
+  .acc-sum {
+    display: none;
   }
 }

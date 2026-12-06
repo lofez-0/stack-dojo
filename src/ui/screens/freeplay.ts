@@ -15,7 +15,7 @@ function formatTime(ms: number): string {
 }
 
 export function freePlayScreen(ctx: ScreenContext): Screen {
-  let settings: Settings = ctx.settings();
+  const settings: Settings = ctx.settings();
   const makeGame = () => newGame({ seed: (Math.random() * 2 ** 31) | 0, rules: settings.rules });
   const runner = new Runner({ handling: settings.handling, makeGame });
   const popups: Popup[] = [];
@@ -85,7 +85,6 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
   }
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (ctx.modalOpen()) return;
     const c = controlForKey(settings.keys, keyCombo(e));
     if (!c) return;
     e.preventDefault();
@@ -124,8 +123,7 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
   let raf = 0;
   const loop = () => {
     const now = performance.now();
-    if (ctx.modalOpen()) runner.skipTime(now);
-    else runner.update(now);
+    runner.update(now);
     renderer.draw({
       state: runner.state,
       ghost: settings.ghost,
@@ -147,20 +145,6 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
       resize.observe(stage);
       fit();
       raf = requestAnimationFrame(loop);
-    },
-    settingsChanged(next: Settings) {
-      const rulesChanged = JSON.stringify(next.rules) !== JSON.stringify(settings.rules);
-      settings = next;
-      runner.handling = next.handling;
-      renderHints();
-      if (rulesChanged) {
-        popups.length = 0;
-        fx.clear();
-        runner.restart(performance.now());
-      }
-    },
-    pause() {
-      runner.releaseAll(performance.now());
     },
     destroy() {
       cancelAnimationFrame(raf);

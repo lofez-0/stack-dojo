@@ -102,7 +102,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       color: '#7d808e',
       art: SETTINGS_ART,
       side: '',
-      onclick: () => ctx.openSettings(),
+      onclick: () => ctx.go('settings'),
     }),
   ];
   const home = h(
@@ -364,7 +364,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
   }
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (ctx.modalOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!current) {
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
