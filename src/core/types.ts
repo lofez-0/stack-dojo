@@ -79,6 +79,8 @@ export interface ClearInfo {
   surge: number[];
   /** 지운 줄 중 쓰레기 줄 수 */
   garbageCleared: number;
+  /** 지운 줄 번호 (지우기 전 좌표, 아래부터) */
+  clearedRows: number[];
 }
 
 export interface Placement {

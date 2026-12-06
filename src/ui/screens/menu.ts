@@ -3,32 +3,54 @@ import { h } from '../dom';
 import { PIECE_COLORS } from '../theme';
 import type { Screen, ScreenContext } from './types';
 
-const TRACK_COLORS = [PIECE_COLORS.I, PIECE_COLORS.T, PIECE_COLORS.L, PIECE_COLORS.S, PIECE_COLORS.Z, PIECE_COLORS.O, PIECE_COLORS.J, PIECE_COLORS.X];
+const TRACK_COLORS = [
+  PIECE_COLORS.I,
+  PIECE_COLORS.S,
+  PIECE_COLORS.L,
+  PIECE_COLORS.T,
+  PIECE_COLORS.Z,
+  PIECE_COLORS.O,
+  PIECE_COLORS.J,
+  '#8b8fb5',
+];
 
 export function menuScreen(ctx: ScreenContext): Screen {
-  const el = h(
-    'div',
-    { class: 'menu' },
-    h('h1', {}, '오늘은 무엇을 수련할까요?'),
-    h('p', { class: 'lead' }, '트랙을 골라 레벨을 하나씩 올려 가세요. 열리지 않은 트랙은 다음 단계에서 추가됩니다.'),
-    h(
-      'div',
-      { class: 'tracks' },
-      TRACKS.map((t, i) =>
-        h(
-          'button',
-          {
-            class: 'track',
-            style: `--c: ${TRACK_COLORS[i % TRACK_COLORS.length]}`,
-            disabled: t.screen === null,
-            onclick: () => t.screen && ctx.go(t.screen),
-          },
-          h('h3', {}, t.name),
-          h('p', {}, t.desc),
-          h('div', { class: 'meta' }, h('span', {}, t.levels), t.screen ? h('span', { class: 'badge' }, '시작 →') : h('span', {}, '준비 중')),
-        ),
+  const list = h(
+    'nav',
+    { class: 'track-list', 'aria-label': '훈련 트랙' },
+    TRACKS.map((t, i) =>
+      h(
+        'button',
+        {
+          class: 'track-row',
+          style: `--c: ${TRACK_COLORS[i % TRACK_COLORS.length]}`,
+          disabled: t.screen === null,
+          onclick: () => t.screen && ctx.go(t.screen),
+        },
+        h('span', { class: 'track-no' }, String(i + 1).padStart(2, '0')),
+        h('span', { class: 'track-main' }, h('span', { class: 'track-name' }, t.name), h('span', { class: 'track-desc' }, t.desc)),
+        h('span', { class: 'track-side' }, h('span', { class: 'track-levels' }, t.levels), h('span', { class: 'track-state' }, t.screen ? 'PLAY' : `${t.stage}단계 예정`)),
       ),
     ),
   );
-  return { el, mount() {}, destroy() {} };
+
+  const el = h(
+    'div',
+    { class: 'menu' },
+    h(
+      'header',
+      { class: 'menu-hero' },
+      h('div', { class: 'hero-mark' }, h('i'), h('i'), h('i'), h('i')),
+      h('h1', {}, 'STACK', h('span', {}, 'DOJO')),
+      h('p', {}, '파이네스부터 올 스핀까지, 레벨을 하나씩 올리는 블록 쌓기 수련장'),
+    ),
+    list,
+  );
+  return {
+    el,
+    mount() {
+      list.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    },
+    destroy() {},
+  };
 }

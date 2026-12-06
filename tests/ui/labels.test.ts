@@ -12,6 +12,7 @@ const clear = (over: Partial<ClearInfo>): ClearInfo => ({
   attack: 0,
   surge: [],
   garbageCleared: 0,
+  clearedRows: [],
   ...over,
 });
 

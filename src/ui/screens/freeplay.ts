@@ -2,9 +2,10 @@ import { newGame } from '../../core/game';
 import { Runner } from '../../runtime/runner';
 import { controlForKey, keyCombo, keyLabel, type Control, type Settings } from '../../settings';
 import { h } from '../dom';
+import { Fx } from '../fx';
 import { popupFor } from '../labels';
-import { Renderer, type Popup } from '../renderer';
-import type { ScreenContext, Screen } from './types';
+import { Renderer, type Hud, type Popup } from '../renderer';
+import type { Screen, ScreenContext } from './types';
 
 function formatTime(ms: number): string {
   const total = ms / 1000;
@@ -18,11 +19,16 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
   const makeGame = () => newGame({ seed: (Math.random() * 2 ** 31) | 0, rules: settings.rules });
   const runner = new Runner({ handling: settings.handling, makeGame });
   const popups: Popup[] = [];
+  const fx = new Fx();
+  // 개발 서버에서만: 콘솔에서 판을 만들어 효과를 확인할 수 있게
+  if (import.meta.env.DEV) (window as unknown as { __runner?: Runner }).__runner = runner;
   let flash: { color: string; at: number } | undefined;
 
-  runner.on((e) => {
+  runner.on((e, _r, prev) => {
     if (e.type !== 'place') return;
-    const p = popupFor(e.placement.clear, e.placement.type, performance.now());
+    const now = performance.now();
+    fx.onPlace(e.placement, prev, now);
+    const p = popupFor(e.placement.clear, e.placement.type, now);
     if (p) popups.push(p);
     if (popups.length > 6) popups.shift();
   });
@@ -32,33 +38,15 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
   const renderer = new Renderer(canvas);
   const hints = h('div', { class: 'hints' });
 
-  const stat = (k: string, wide = false) => {
-    const v = h('div', { class: 'v' }, '0');
-    return { el: h('div', { class: `stat${wide ? ' wide' : ''}` }, h('div', { class: 'k' }, k), v), v };
+  const btn = (label: string, c: Control) => {
+    const b = h('button', { class: 'btn ghost', onclick: () => press(c) }, label, h('kbd', {}, ''));
+    return b;
   };
-  const S = {
-    time: stat('시간', true),
-    pieces: stat('블록'),
-    pps: stat('PPS'),
-    lines: stat('줄'),
-    attack: stat('공격'),
-    apm: stat('APM'),
-    kpp: stat('KPP'),
-    b2b: stat('B2B'),
-    combo: stat('최대 콤보'),
-  };
-
-  const undoBtn = h('button', { class: 'btn', onclick: () => press('undo') }, '되돌리기', h('small', {}, ''));
-  const resetBtn = h('button', { class: 'btn', onclick: () => press('reset') }, '다시 시작', h('small', {}, ''));
-
-  const side = h(
-    'aside',
-    { class: 'side' },
-    h('div', { class: 'card' }, h('h4', {}, '자유 연습'), h('div', { class: 'stats' }, Object.values(S).map((s) => s.el))),
-    h('div', { class: 'card actions' }, undoBtn, resetBtn),
-  );
-  const stage = h('div', { class: 'stage' }, canvas, hints);
-  const el = h('div', { class: 'play' }, stage, side);
+  const undoBtn = btn('되돌리기', 'undo');
+  const resetBtn = btn('다시 시작', 'reset');
+  const toolbar = h('div', { class: 'toolbar' }, h('span', { class: 'mode-tag' }, '자유 연습'), undoBtn, resetBtn);
+  const stage = h('div', { class: 'stage' }, canvas);
+  const el = h('div', { class: 'play' }, stage, h('div', { class: 'play-foot' }, toolbar, hints));
 
   function renderHints() {
     const k = (c: Control) => settings.keys[c].slice(0, 2).map((key) => h('kbd', {}, keyLabel(key)));
@@ -69,25 +57,29 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
       item('하드', 'hardDrop'),
       item('회전', 'rotateCCW', 'rotateCW', 'rotate180'),
       item('홀드', 'hold'),
-      item('되돌리기', 'undo'),
-      item('다시', 'reset'),
     );
-    undoBtn.querySelector('small')!.textContent = keyLabel(settings.keys.undo[0] ?? '');
-    resetBtn.querySelector('small')!.textContent = keyLabel(settings.keys.reset[0] ?? '');
+    undoBtn.querySelector('kbd')!.textContent = keyLabel(settings.keys.undo[0] ?? '');
+    resetBtn.querySelector('kbd')!.textContent = keyLabel(settings.keys.reset[0] ?? '');
   }
 
   function fit() {
     const rect = stage.getBoundingClientRect();
-    renderer.fit(Math.max(200, rect.width), Math.max(200, window.innerHeight - rect.top - 70));
+    renderer.fit(Math.max(240, rect.width), Math.max(240, rect.height));
   }
 
   // ───── 입력 ─────
   function press(c: Control) {
     const now = performance.now();
-    if (c === 'reset') popups.length = 0;
-    if (c === 'undo' && !runner.canUndo()) {
-      flash = { color: '#5d6475', at: now };
-      return;
+    if (c === 'reset') {
+      popups.length = 0;
+      fx.clear();
+    }
+    if (c === 'undo') {
+      if (!runner.canUndo()) {
+        flash = { color: '#5b6178', at: now };
+        return;
+      }
+      fx.clear();
     }
     runner.press(c, now);
   }
@@ -107,14 +99,29 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
     runner.release(c, performance.now());
   };
   const onBlur = () => runner.releaseAll(performance.now());
+  const resize = new ResizeObserver(() => fit());
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
-  window.addEventListener('resize', fit);
+
+  function hud(now: number): Hud {
+    const st = runner.state.stats;
+    const sec = runner.elapsed(now) / 1000;
+    return {
+      time: formatTime(runner.elapsed(now)),
+      pps: sec > 0 ? (st.pieces / sec).toFixed(2) : '0.00',
+      apm: sec > 0 ? ((st.attack / sec) * 60).toFixed(1) : '0.0',
+      pieces: st.pieces,
+      lines: st.lines,
+      attack: st.attack,
+      kpp: st.pieces > 0 ? (runner.keyPresses / st.pieces).toFixed(2) : '0.00',
+      b2b: runner.state.b2b,
+      combo: runner.state.combo,
+    };
+  }
 
   // ───── 반복 ─────
   let raf = 0;
-  let lastStats = 0;
   const loop = () => {
     const now = performance.now();
     if (ctx.modalOpen()) runner.skipTime(now);
@@ -124,24 +131,12 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
       ghost: settings.ghost,
       grid: settings.grid,
       popups,
+      hud: hud(now),
+      fx,
       flash,
       now,
     });
-    if (now - lastStats > 50) {
-      lastStats = now;
-      const st = runner.state.stats;
-      const sec = runner.elapsed(now) / 1000;
-      S.time.v.textContent = formatTime(runner.elapsed(now));
-      S.pieces.v.textContent = String(st.pieces);
-      S.pps.v.textContent = sec > 0 ? (st.pieces / sec).toFixed(2) : '0.00';
-      S.lines.v.textContent = String(st.lines);
-      S.attack.v.textContent = String(st.attack);
-      S.apm.v.textContent = sec > 0 ? ((st.attack / sec) * 60).toFixed(1) : '0.0';
-      S.kpp.v.textContent = st.pieces > 0 ? (runner.keyPresses / st.pieces).toFixed(2) : '0.00';
-      S.b2b.v.textContent = runner.state.b2b > 0 ? `×${runner.state.b2b}` : '-';
-      S.combo.v.textContent = String(Math.max(0, runner.maxCombo));
-      undoBtn.disabled = !runner.canUndo();
-    }
+    undoBtn.disabled = !runner.canUndo();
     raf = requestAnimationFrame(loop);
   };
 
@@ -149,6 +144,7 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
     el,
     mount() {
       renderHints();
+      resize.observe(stage);
       fit();
       raf = requestAnimationFrame(loop);
     },
@@ -159,6 +155,7 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
       renderHints();
       if (rulesChanged) {
         popups.length = 0;
+        fx.clear();
         runner.restart(performance.now());
       }
     },
@@ -167,10 +164,10 @@ export function freePlayScreen(ctx: ScreenContext): Screen {
     },
     destroy() {
       cancelAnimationFrame(raf);
+      resize.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
-      window.removeEventListener('resize', fit);
     },
   };
 }
