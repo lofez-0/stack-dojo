@@ -610,6 +610,14 @@ kbd {
   line-height: 1.15;
 }
 
+.item-sub {
+  margin: 2px 16px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c);
+  opacity: 0.85;
+}
+
 .item-desc {
   min-height: 2.9em;
   margin: 4px 16px 0;

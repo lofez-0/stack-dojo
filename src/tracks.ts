@@ -3,6 +3,8 @@
  * 그림(art)은 10칸 너비 문자 격자, 위쪽 줄이 먼저.
  * 대문자 I O T S Z J L X = 블록, 소문자 = 목표 자리(테두리), '.' = 빈칸.
  */
+import { OPENER_GROUPS, OPENERS } from './data/openers';
+
 export interface Art {
   rows: string[];
   /** 그림 왼쪽 위에 쓰는 짧은 글 (예: 파이네스 입력) */
@@ -20,6 +22,8 @@ export interface MenuItem {
   /** 몇 단계에서 열리는지 */
   stage: number;
   art: Art;
+  /** 이름 아래 작게 쓰는 다른 이름 (예: 한국어 이름) */
+  sub?: string;
   /** 카테고리 안의 묶음 id (Category.groups 중 하나) */
   group?: string;
   /** 난이도 1~5 (있으면 카드에 별로 표시) */
@@ -63,12 +67,6 @@ const ART = {
     rows: ['....LLL...', '....L.....', 'XXXX.XXXXX', 'XXXXXXX.XX', 'X.XXXXXXXX', 'XXXXX.XXXX', 'XX.XXXXXXX'],
   },
   tki: { rows: ['L..ZZ.S...', 'L...ZZSSOO', 'LL.IIIISOO'] },
-  mountain: { rows: ['LS........', 'LSS....T..', 'LLS.ZZTTOO', 'IIII.ZZTOO'] },
-  mko: { rows: ['S.....Z..I', 'SS...ZZ..I', 'JS...ZLOOI', 'JJJ.LLLOOI'] },
-  pco: { rows: ['LLL.....SS', 'LOO....SST', 'JOO...ZZTT', 'JJJ....ZZT'] },
-  dt: { rows: ['....T.....', '...TTTI...', '....SSIZZ.', 'OO.SSLIJZZ', 'OO.LLLIJJJ'] },
-  albatross: { rows: ['...ZZ....I', 'S...ZZJJJI', 'SS.OOLLLJI', '.S.OOL...I'] },
-  stray: { rows: ['I.........', 'ILS.T..J..', 'ILSSTT.JOO', 'ILLST.JJOO'] },
 } satisfies Record<string, Art>;
 
 export const CATEGORIES: Category[] = [
@@ -106,14 +104,18 @@ export const CATEGORIES: Category[] = [
     desc: '오프너 모양을 보기 → 흐리게 → 숨김으로 외우기',
     color: '#e07c2b',
     art: ART.tki,
-    items: [
-      { id: 'tki', name: 'TKI-3', desc: '가장 기본인 TSD 오프너와 후속 모양', levels: '레벨 1~4', screen: null, stage: 4, art: ART.tki },
-      { id: 'mountain', name: '산악 쌓기', desc: '양쪽에 TSD 자리를 만드는 쌓기', levels: '레벨 5', screen: null, stage: 4, art: ART.mountain },
-      { id: 'mko', name: 'MKO', desc: 'T를 홀드하고 쌓는 TSD 오프너', levels: '레벨 7', screen: null, stage: 4, art: ART.mko },
-      { id: 'pco', name: 'PCO', desc: '두 번째 가방에서 퍼펙트 클리어', levels: '레벨 8~9', screen: null, stage: 4, art: ART.pco },
-      { id: 'dt', name: 'DT 캐논', desc: 'TSD → TST로 이어지는 공격 빌드', levels: '레벨 10', screen: null, stage: 4, art: ART.dt },
-      { id: 'albatross', name: '알바트로스', desc: '공중 TSD로 시작하는 특수 오프너', levels: '레벨 11', screen: null, stage: 4, art: ART.albatross },
-      { id: 'stray', name: '스트레이 캐논', desc: 'S·Z를 홀드하고 쌓는 캐논', levels: '레벨 11', screen: null, stage: 4, art: ART.stray },
-    ],
+    groups: OPENER_GROUPS,
+    items: OPENERS.map((o) => ({
+      id: o.id,
+      name: o.name,
+      sub: o.ko,
+      desc: o.desc,
+      levels: '보기·흐리게·숨김',
+      screen: null,
+      stage: 4,
+      art: { rows: o.rows },
+      group: o.group,
+      difficulty: o.difficulty,
+    })),
   },
 ];

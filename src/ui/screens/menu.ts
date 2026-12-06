@@ -150,6 +150,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       viewArts.make('item-art', it.art, c.color),
       h('span', { class: 'item-no' }, String(i + 1).padStart(2, '0')),
       h('span', { class: 'item-name' }, it.name),
+      it.sub ? h('span', { class: 'item-sub' }, it.sub) : null,
       h('span', { class: 'item-desc' }, it.desc),
       h(
         'span',
