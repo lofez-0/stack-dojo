@@ -144,7 +144,8 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
         style: `--c: ${c.color}; --i: ${i}`,
         'aria-disabled': locked ? 'true' : 'false',
         onclick: (e: Event) => {
-          if (it.screen) ctx.go(it.screen);
+          if (it.href) location.hash = it.href;
+          else if (it.screen) ctx.go(it.screen);
           else nudge(e.currentTarget as HTMLElement);
         },
         onfocus: (e: Event) => focusCard(e.currentTarget as HTMLElement),
