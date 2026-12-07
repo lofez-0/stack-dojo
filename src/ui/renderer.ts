@@ -32,6 +32,10 @@ export interface Hud {
   kpp: string;
   b2b: number;
   combo: number;
+  /** 판 아래 오른쪽 숫자 (없으면 APM) */
+  right?: [label: string, value: string];
+  /** 오른쪽 아래 표 (없으면 블록·줄·공격·KPP) */
+  rows?: [label: string, value: string][];
 }
 
 export interface View {
@@ -343,7 +347,8 @@ export class Renderer {
     // 판 아래: PPS · 시간 · APM
     this.bold(hud.time, bx + W / 2, base, UI.text, c * 1.1, 'center');
     this.stat('PPS', hud.pps, bx + c * 0.1, base, 'left');
-    this.stat('APM', hud.apm, bx + W - c * 0.1, base, 'right');
+    const [rk, rv] = hud.right ?? ['APM', hud.apm];
+    this.stat(rk, rv, bx + W - c * 0.1, base, 'right');
 
     // 왼쪽 아래: B2B · 콤보
     const lx = SIDE * c - c * 0.1;
@@ -360,7 +365,7 @@ export class Renderer {
 
     // 오른쪽 아래: 블록 · 줄 · 공격 · KPP
     const rx = bx + W + GAP * c;
-    const rows: [string, string][] = [
+    const rows: [string, string][] = hud.rows ?? [
       ['블록', String(hud.pieces)],
       ['줄', String(hud.lines)],
       ['공격', String(hud.attack)],

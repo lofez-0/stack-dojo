@@ -32,9 +32,11 @@ npm run app:installer  # 설치 파일(NSIS) — 처음 한 번 NSIS 도구를 �
 | 폴더 | 내용 |
 |---|---|
 | `src/core` | 게임 규칙 엔진 (DOM 없는 순수 함수) |
-| `src/analysis` | 탐색기 (도달 가능한 자리, 스핀 검증) |
+| `src/analysis` | 탐색기 (도달 가능한 자리, 스핀 검증, 파이네스 최소 입력) |
+| `src/levels` | 레벨 데이터·별 계산·기록 저장 |
+| `src/modes` | 훈련 모드 진행·판정 (파이네스) |
 | `src/runtime` | 시간·키 입력 → 엔진 동작 (DAS·ARR·SDF·락 딜레이) |
-| `src/ui` | Canvas 렌더러·블록·메뉴 그림, 화면(메뉴·자유 연습·설정) |
+| `src/ui` | Canvas 렌더러·블록·메뉴 그림, 화면(메뉴·자유 연습·파이네스·설정) |
 | `src-tauri` | exe 껍데기 (Tauri 설정·아이콘·Rust 시작 코드) |
 | `src/settings.ts` | 핸들링·키 배치·규칙 설정과 저장 |
 | `tests` | 규칙·입력·문구 테스트 (Vitest) |

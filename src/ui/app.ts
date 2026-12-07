@@ -1,5 +1,6 @@
 import { loadSettings, saveSettings, type Settings } from '../settings';
 import { h } from './dom';
+import { finesseLevelsScreen, finessePlayScreen, levelFromSlug } from './screens/finesse';
 import { freePlayScreen } from './screens/freeplay';
 import { categoryFromHash, menuScreen } from './screens/menu';
 import { settingsScreen } from './screens/settings';
@@ -34,12 +35,21 @@ export function startApp(root: HTMLElement): void {
       if (location.hash === beforeSettings) route();
       else location.hash = beforeSettings;
     },
+    reload() {
+      screenId = null;
+      route();
+    },
   };
 
-  /** 주소(#)가 화면을 정한다: '' = 메뉴, #c/<id> = 메뉴의 카테고리, #free = 자유 연습, #settings = 설정 */
+  /**
+   * 주소(#)가 화면을 정한다: '' = 메뉴, #c/<id> = 메뉴의 카테고리, #free = 자유 연습, #settings = 설정,
+   * #finesse = 파이네스 레벨 고르기, #finesse/<번호|master> = 그 레벨 플레이
+   */
   function route() {
     const hash = location.hash;
-    const id: ScreenId = hash === '#free' ? 'free' : hash === '#settings' ? 'settings' : 'menu';
+    const finesse = /^#finesse(?:\/(.+))?$/.exec(hash);
+    const level = levelFromSlug(finesse?.[1] ?? null);
+    const id: ScreenId = hash === '#free' ? 'free' : hash === '#settings' ? 'settings' : finesse ? (level ? 'finesse-play' : 'finesse') : 'menu';
     const sub = id === 'menu' ? (categoryFromHash(hash)?.id ?? null) : null;
     if (id === screenId && screen?.navigate) {
       screen.navigate(sub);
@@ -47,7 +57,16 @@ export function startApp(root: HTMLElement): void {
     }
     screen?.destroy();
     screenId = id;
-    screen = id === 'free' ? freePlayScreen(ctx) : id === 'settings' ? settingsScreen(ctx) : menuScreen(ctx, categoryFromHash(hash));
+    screen =
+      id === 'free'
+        ? freePlayScreen(ctx)
+        : id === 'settings'
+          ? settingsScreen(ctx)
+          : id === 'finesse'
+            ? finesseLevelsScreen(ctx)
+            : id === 'finesse-play' && level
+              ? finessePlayScreen(ctx, level)
+              : menuScreen(ctx, categoryFromHash(hash));
     main.replaceChildren(screen.el);
     screen.mount();
     menuBtn.style.visibility = id === 'menu' ? 'hidden' : 'visible';

@@ -143,3 +143,41 @@ describe('되돌리기·다시 시작', () => {
     expect(r.canUndo()).toBe(false);
   });
 });
+
+describe('블록별 입력 수 (파이네스 판정용)', () => {
+  it('이동·회전·소프트 드롭은 세고 하드 드롭은 안 센다, 놓을 때 placedInputs로 넘긴다', () => {
+    const r = runner();
+    let seen = -1;
+    r.on((e, run) => {
+      if (e.type === 'place') seen = run.placedInputs;
+    });
+    r.press('left', 0);
+    r.release('left', 1);
+    r.press('rotateCW', 2);
+    r.press('rotateCW', 3);
+    expect(r.pieceInputs).toBe(3);
+    r.press('hardDrop', 4);
+    expect(seen).toBe(3);
+    expect(r.pieceInputs).toBe(0);
+  });
+
+  it('DAS로 끝까지 밀어도 누른 건 한 번', () => {
+    const r = runner(undefined, { das: 8, arr: 0 });
+    r.press('left', 0);
+    r.update(8 * F);
+    expect(r.state.active?.x).toBe(0);
+    expect(r.pieceInputs).toBe(1);
+  });
+
+  it('판을 바꾸면 되돌리기 기록과 입력 수는 비우고 시계는 이어진다', () => {
+    const r = runner();
+    r.press('left', 0);
+    r.press('hardDrop', 10);
+    r.press('right', 20);
+    r.replaceState(newGame({ queue: ['O'] }), 30);
+    expect(r.state.active?.type).toBe('O');
+    expect(r.canUndo()).toBe(false);
+    expect(r.pieceInputs).toBe(0);
+    expect(r.startTime).toBe(0);
+  });
+});

@@ -51,6 +51,10 @@ export class Runner {
   endTime: number | null = null;
   keyPresses = 0;
   maxCombo = -1;
+  /** 지금 블록에서 누른 이동·회전·소프트 드롭 수 (파이네스 판정용) */
+  pieceInputs = 0;
+  /** 방금 놓인 블록에서 누른 입력 수 (place 이벤트 때 읽는다) */
+  placedInputs = 0;
 
   constructor(opts: RunnerOptions) {
     this.handling = opts.handling;
@@ -93,6 +97,7 @@ export class Runner {
     if (this.state.over || !this.state.active) return;
     if (this.startTime === null) this.startTime = now;
     this.keyPresses++;
+    if (control !== 'hardDrop' && control !== 'hold') this.pieceInputs++;
     this.update(now);
 
     switch (control) {
@@ -272,6 +277,8 @@ export class Runner {
     let spawned = false;
     for (const e of r.events) {
       if (e.type === 'place') {
+        this.placedInputs = this.pieceInputs;
+        this.pieceInputs = 0;
         this.history.push(before);
         this.maxCombo = Math.max(this.maxCombo, e.placement.clear.combo);
       }
@@ -297,6 +304,19 @@ export class Runner {
     return true;
   }
 
+  /**
+   * 판을 바깥에서 바꾼다 (드릴이 놓을 때마다 다음 목표 판을 넣을 때).
+   * 시계·입력 수는 그대로 두고, 되돌리기 기록은 비운다.
+   */
+  replaceState(state: GameState, now: number): void {
+    this.state = state;
+    this.spawnState = state;
+    this.history = [];
+    this.pieceInputs = 0;
+    this.endTime = null;
+    this.resetPieceTimers(now);
+  }
+
   restart(now: number): void {
     this.state = this.makeGame();
     this.spawnState = this.state;
@@ -305,6 +325,7 @@ export class Runner {
     this.endTime = null;
     this.keyPresses = 0;
     this.maxCombo = -1;
+    this.pieceInputs = 0;
     this.soft = false;
     this.resetPieceTimers(now);
     this.pauseUntil = 0;

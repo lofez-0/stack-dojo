@@ -7,9 +7,11 @@ export interface ScreenContext {
   go(screen: ScreenId): void;
   /** 설정 페이지에서 들어오기 전 화면으로 */
   back(): void;
+  /** 지금 화면을 처음부터 다시 만든다 (같은 레벨 다시 하기) */
+  reload(): void;
 }
 
-export type ScreenId = 'menu' | 'free' | 'settings';
+export type ScreenId = 'menu' | 'free' | 'settings' | 'finesse' | 'finesse-play';
 
 export interface Screen {
   el: HTMLElement;
