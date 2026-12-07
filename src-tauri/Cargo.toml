@@ -1,0 +1,24 @@
+[package]
+name = "stack-dojo"
+version = "0.1.0"
+description = "블록 쌓기(가이드라인 규칙) 실력 향상 연습 프로그램"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "stack_dojo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+
+[profile.release]
+# exe 크기를 줄인다
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

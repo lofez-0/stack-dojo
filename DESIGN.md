@@ -19,6 +19,7 @@
 ## 2. 기술 스택
 
 - **TypeScript + Vite**, 브라우저에서 실행
+- 배포: **Tauri 2**로 감싼 Windows exe. 서버 없이 exe 안의 화면 파일만 쓰고, 실행 PC는 WebView2만 있으면 된다 (2026-12-07 정함)
 - 화면: **Canvas 2D** (판·블록), 메뉴·설정은 HTML/CSS (프레임워크 없이 시작)
 - 테스트: **Vitest** — 엔진은 DOM 없이 순수 함수라 규칙을 자동 테스트로 검증
 - 저장: `localStorage` (설정·기록). 리플레이가 생기면 IndexedDB
