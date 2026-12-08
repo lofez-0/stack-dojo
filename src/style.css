@@ -981,6 +981,21 @@ kbd {
   background: color-mix(in srgb, var(--c) 14%, var(--panel));
 }
 
+/* 다른 단계의 기능이 필요해서 아직 못 여는 레벨 */
+.level-tile.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.level-tile.locked:hover {
+  transform: none;
+  border-top-color: var(--line2);
+}
+
+.level-tile.locked .level-best {
+  white-space: normal;
+}
+
 .level-top {
   display: flex;
   align-items: center;
@@ -1055,6 +1070,36 @@ kbd {
   font: 700 16px var(--display);
   color: var(--text);
   letter-spacing: 0.06em;
+}
+
+/* 오프너: 단계·순서·좌우 고르기 */
+.toolbar:has(.seg) {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.toolbar-sub {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.seg {
+  display: inline-flex;
+}
+
+.seg .btn {
+  padding-inline: 10px;
+}
+
+.seg .btn + .btn {
+  margin-left: -1px;
+}
+
+.seg .btn.on {
+  background: var(--c, #e07c2b);
+  border-color: var(--c, #e07c2b);
+  color: #111;
+  font-weight: 800;
 }
 
 .result {

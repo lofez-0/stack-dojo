@@ -11,7 +11,7 @@ export interface ScreenContext {
   reload(): void;
 }
 
-export type ScreenId = 'menu' | 'free' | 'settings' | 'finesse' | 'finesse-play';
+export type ScreenId = 'menu' | 'free' | 'settings' | 'finesse' | 'finesse-play' | 'opener' | 'opener-levels' | 'opener-level';
 
 export interface Screen {
   el: HTMLElement;

@@ -3,6 +3,7 @@ import { h } from './dom';
 import { finesseLevelsScreen, finessePlayScreen, levelFromSlug } from './screens/finesse';
 import { freePlayScreen } from './screens/freeplay';
 import { categoryFromHash, menuScreen } from './screens/menu';
+import { openerFromHash, openerLevelFromHash, openerLevelPlayScreen, openerLevelsScreen, openerPlayScreen } from './screens/opener';
 import { settingsScreen } from './screens/settings';
 import type { Screen, ScreenContext, ScreenId } from './screens/types';
 
@@ -43,13 +44,32 @@ export function startApp(root: HTMLElement): void {
 
   /**
    * 주소(#)가 화면을 정한다: '' = 메뉴, #c/<id> = 메뉴의 카테고리, #free = 자유 연습, #settings = 설정,
-   * #finesse = 파이네스 레벨 고르기, #finesse/<번호|master> = 그 레벨 플레이
+   * #finesse = 파이네스 레벨 고르기, #finesse/<번호|master> = 그 레벨 플레이,
+   * #opener/<id>[/<show|fade|hide>] = 오프너 하나 연습 (단계를 빼면 아직 못 깬 첫 단계),
+   * #openers = 오프너 레벨 고르기, #openers/<번호>[/<단계>] = 그 레벨 플레이
    */
   function route() {
     const hash = location.hash;
     const finesse = /^#finesse(?:\/(.+))?$/.exec(hash);
     const level = levelFromSlug(finesse?.[1] ?? null);
-    const id: ScreenId = hash === '#free' ? 'free' : hash === '#settings' ? 'settings' : finesse ? (level ? 'finesse-play' : 'finesse') : 'menu';
+    const opener = openerFromHash(hash);
+    const openerLv = openerLevelFromHash(hash);
+    const id: ScreenId =
+      hash === '#free'
+        ? 'free'
+        : hash === '#settings'
+          ? 'settings'
+          : finesse
+            ? level
+              ? 'finesse-play'
+              : 'finesse'
+            : opener
+              ? 'opener'
+              : openerLv
+                ? openerLv.level
+                  ? 'opener-level'
+                  : 'opener-levels'
+                : 'menu';
     const sub = id === 'menu' ? (categoryFromHash(hash)?.id ?? null) : null;
     if (id === screenId && screen?.navigate) {
       screen.navigate(sub);
@@ -66,7 +86,13 @@ export function startApp(root: HTMLElement): void {
             ? finesseLevelsScreen(ctx)
             : id === 'finesse-play' && level
               ? finessePlayScreen(ctx, level)
-              : menuScreen(ctx, categoryFromHash(hash));
+              : id === 'opener' && opener
+                ? openerPlayScreen(ctx, opener.opener, opener.stage)
+                : id === 'opener-level' && openerLv?.level
+                  ? openerLevelPlayScreen(ctx, openerLv.level, openerLv.stage)
+                  : id === 'opener-levels'
+                    ? openerLevelsScreen()
+                    : menuScreen(ctx, categoryFromHash(hash));
     main.replaceChildren(screen.el);
     screen.mount();
     menuBtn.style.visibility = id === 'menu' ? 'hidden' : 'visible';
