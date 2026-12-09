@@ -267,18 +267,26 @@ function builtBoard(spec: OpenerSpec): Board {
  * 각 블록은 생성 위치에서 이동·회전·소프트 드롭으로 갈 수 있어야 하고, 쌓는 동안 줄이 지워지면 안 된다.
  */
 export function findBuildOrder(spec: OpenerSpec, rules: RuleConfig): PieceType[] | null {
+  const placed = findBuildPlacements(spec, rules);
+  if (!placed) return null;
+  const order = placed.map((p) => p.type);
+  return spec.slot ? [...order, spec.slot.type] : order;
+}
+
+/** findBuildOrder와 같지만 블록마다 놓은 칸까지 (스핀 블록은 빼고). T-스핀 퍼즐을 만들 때 쓴다 */
+export function findBuildPlacements(spec: OpenerSpec, rules: RuleConfig): { type: PieceType; cells: Point[] }[] | null {
   if (!slotReachable(spec, builtBoard(spec), rules)) return null;
   const cands = candidates(spec);
   const cache = new Map<string, Uint8Array>();
   const failed = new Set<string>();
-  const order: PieceType[] = [];
+  const order: Candidate[] = [];
   const dfs = (board: Board): boolean => {
     if (isBuilt(spec, board)) return true;
     const key = boardKey(board);
     if (failed.has(key)) return false;
     for (const c of cands) {
       if (!canPlace(board, c, rules, cache) || clearsLine(board, c)) continue;
-      order.push(c.type);
+      order.push(c);
       if (dfs(fill(board, c))) return true;
       order.pop();
     }
@@ -286,7 +294,7 @@ export function findBuildOrder(spec: OpenerSpec, rules: RuleConfig): PieceType[]
     return false;
   };
   if (!dfs(spec.initial)) return null;
-  return spec.slot ? [...order, spec.slot.type] : order;
+  return order.map((c) => ({ type: c.type, cells: c.cells }));
 }
 
 /**
