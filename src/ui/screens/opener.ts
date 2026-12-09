@@ -493,11 +493,11 @@ export function openerLevelsScreen(): Screen {
       h(
         'span',
         { class: 'level-top' },
-        h('span', { class: 'level-tier' }, l.tier === 'master' ? 'MASTER' : TIER_NAMES[l.tier]),
+        h('span', { class: 'level-no' }, String(l.no)),
+        h('span', { class: 'level-tier' }, l.tier === 'master' ? '마스터' : TIER_NAMES[l.tier]),
         l === next ? h('span', { class: 'level-next' }, '추천') : null,
         locked ? null : h('span', { class: 'level-stars' }, starText(n)),
       ),
-      h('span', { class: 'level-no' }, String(l.no).padStart(2, '0')),
       h('span', { class: 'level-title' }, l.title),
       h('span', { class: 'level-desc' }, l.desc),
       h('span', { class: 'level-pass', title: names.join(' · ') }, locked ? '준비 중' : names.length > 1 ? `${names.length}가지 · ${how}` : how),
@@ -513,7 +513,7 @@ export function openerLevelsScreen(): Screen {
       'div',
       { class: 'page-bar' },
       h('button', { class: 'btn ghost', onclick: back }, '← 수련', h('kbd', {}, 'Esc')),
-      h('h1', { class: 'page-title' }, '오프너', h('small', {}, 'OPENERS')),
+      h('h1', { class: 'page-title' }, '오프너'),
       h('span', { class: 'levels-total' }, `★ ${total} / ${open.length * OPENER_STAGES.length}`),
     ),
     h(

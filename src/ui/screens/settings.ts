@@ -58,7 +58,7 @@ export function settingsScreen(ctx: ScreenContext): Screen {
       'div',
       { class: 'page-bar' },
       h('button', { class: 'btn ghost', onclick: () => ctx.back() }, '← 뒤로', h('kbd', {}, 'Esc')),
-      h('h1', { class: 'page-title' }, '설정', h('small', {}, 'CONFIG')),
+      h('h1', { class: 'page-title' }, '설정'),
     ),
     list,
     h(
@@ -150,7 +150,7 @@ export function settingsScreen(ctx: ScreenContext): Screen {
     summaries.display.textContent = `고스트 ${settings.ghost ? '켬' : '끔'} · 격자 ${settings.grid === 0 ? '없음' : settings.grid < 1 ? '옅게' : '진하게'}`;
   }
 
-  function section(id: SectionId, title: string, en: string, body: () => (Node | Node[])[]) {
+  function section(id: SectionId, title: string, body: () => (Node | Node[])[]) {
     const isOpen = open.has(id);
     const head = h(
       'button',
@@ -166,7 +166,7 @@ export function settingsScreen(ctx: ScreenContext): Screen {
         },
       },
       h('span', { class: 'acc-arrow', 'aria-hidden': 'true' }, isOpen ? '▾' : '▸'),
-      h('span', { class: 'acc-title' }, title, h('small', {}, en)),
+      h('span', { class: 'acc-title' }, title),
       summaries[id],
     );
     return h('section', { class: `acc${isOpen ? ' open' : ''}` }, head, isOpen ? h('div', { class: 'acc-body' }, ...body().flat()) : null);
@@ -175,12 +175,12 @@ export function settingsScreen(ctx: ScreenContext): Screen {
   function render(focusSec?: SectionId) {
     renderSummaries();
     list.replaceChildren(
-      section('handling', '핸들링', 'HANDLING', () => [
+      section('handling', '핸들링', () => [
         h('p', { class: 'note' }, 'TETR.IO 설정과 같은 단위(F = 1/60초)라 값을 그대로 옮겨 오면 됩니다.'),
         (Object.keys(HANDLING_INFO) as (keyof Handling)[]).map(handlingRow),
       ]),
-      section('keys', '키 배치', 'CONTROLS', () => CONTROLS.map(keyRow)),
-      section('rules', '규칙', 'GAMEPLAY', () => [
+      section('keys', '키 배치', () => CONTROLS.map(keyRow)),
+      section('rules', '규칙', () => [
         selectRow('스핀 규칙', 'TETR.IO 대전 기본은 올 스핀(미니)', settings.rules.spinRule, [
           ['all-mini', '올 스핀 (T 외 블록은 미니)'],
           ['T-only', 'T-스핀만'],
@@ -192,7 +192,7 @@ export function settingsScreen(ctx: ScreenContext): Screen {
         selectRow('미리보기', '다음 블록 개수', settings.rules.previews, [1, 2, 3, 4, 5, 6].map((n) => [n, `${n}개`] as [number, string]), (v) =>
           update({ ...settings, rules: { ...settings.rules, previews: v } })),
       ]),
-      section('display', '화면', 'VIDEO', () => [
+      section('display', '화면', () => [
         selectRow('고스트', '블록이 떨어질 자리 표시', settings.ghost ? 'on' : 'off', [
           ['on', '켜기'],
           ['off', '끄기'],

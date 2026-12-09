@@ -246,12 +246,6 @@ kbd {
   color: var(--accent);
 }
 
-.menu-hero p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: clamp(14px, 1vw, 18px);
-}
-
 .menu-keys {
   flex: none;
   display: flex;
@@ -260,19 +254,6 @@ kbd {
   margin: 14px 0 0;
   color: var(--dim);
   font-size: 13px;
-}
-
-/* 색 이름표: 영어 이름을 작은 색 띠로 */
-.cat-en {
-  display: inline-block;
-  padding: 2px 7px;
-  background: var(--c);
-  color: #111;
-  font-family: var(--display);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
 }
 
 /* ── 첫 화면: 화면 폭을 채우는 막대를 세로로 쌓은 메뉴 ── */
@@ -295,25 +276,23 @@ kbd {
   gap: clamp(16px, 2vw, 40px);
   padding: 0 clamp(16px, 2vw, 36px) 0 0;
   text-align: left;
-  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
-  border-left: 8px solid var(--c);
-  background: color-mix(in srgb, var(--c) 14%, var(--panel));
+  border: 1px solid var(--line);
+  background: var(--panel);
   transition:
-    transform 0.12s,
     background 0.12s,
     border-color 0.12s;
 }
 
+/* 고르면 면에 카테고리 색이 옅게 번지고 테두리가 그 색이 된다 (밀려나는 움직임은 없음) */
 .home-bar:hover,
 .home-bar:focus-visible {
   outline: none;
-  transform: translateX(10px);
-  background: color-mix(in srgb, var(--c) 24%, var(--panel));
-  border-color: color-mix(in srgb, var(--c) 60%, var(--line));
+  background: color-mix(in srgb, var(--c) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--c) 70%, var(--line));
 }
 
 .home-bar:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--c);
+  box-shadow: inset 0 0 0 1px var(--c);
 }
 
 /* 막대 왼쪽 그림: 막대 높이에 맞춰 판 비율(10:8)로 */
@@ -323,7 +302,8 @@ kbd {
   aspect-ratio: 10 / 8;
   min-width: 100px;
   padding: 10px;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--bar);
+  border-right: 1px solid var(--line);
 }
 
 .bar-text {
@@ -334,25 +314,13 @@ kbd {
 }
 
 .bar-name {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  font-size: clamp(30px, 3vw, 54px);
+  font-size: clamp(28px, 2.6vw, 46px);
   font-weight: 800;
   line-height: 1.05;
-  color: color-mix(in srgb, var(--c) 35%, #ffffff);
-}
-
-.bar-name small {
-  font-family: var(--display);
-  font-size: 0.42em;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--c);
 }
 
 .bar-desc {
-  color: color-mix(in srgb, var(--c) 25%, var(--muted));
+  color: var(--muted);
   font-size: clamp(14px, 1.05vw, 19px);
 }
 
@@ -365,6 +333,11 @@ kbd {
 .bar-go {
   font-size: clamp(30px, 2.6vw, 48px);
   line-height: 1;
+  color: var(--dim);
+}
+
+.home-bar:hover .bar-go,
+.home-bar:focus-visible .bar-go {
   color: var(--c);
 }
 
@@ -415,10 +388,8 @@ kbd {
   border: 0;
   border-right: 1px solid var(--line);
   background: transparent;
-  font-family: var(--display);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -445,7 +416,7 @@ kbd {
 }
 
 .cat-head h2 {
-  margin: 8px 0 4px;
+  margin: 0 0 4px;
   font-size: clamp(34px, 3vw, 56px);
   font-weight: 800;
   line-height: 1.05;
@@ -463,13 +434,8 @@ kbd {
   gap: 6px;
 }
 
-.rail-count {
-  min-width: 64px;
-  margin-right: 8px;
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 700;
-  text-align: right;
+.rail-nav[hidden] {
+  display: none;
 }
 
 .rail-arrow {
@@ -569,7 +535,6 @@ kbd {
   padding: 0;
   text-align: left;
   border: 1px solid var(--line);
-  border-top: 4px solid var(--c);
   background: var(--panel);
   transition:
     transform 0.12s,
@@ -583,7 +548,6 @@ kbd {
   transform: translateY(-4px);
   background: var(--panel2);
   border-color: var(--line2);
-  border-top-color: var(--c);
 }
 
 /* 고른 카드: 색 테두리 */
@@ -595,16 +559,8 @@ kbd {
   animation: nudge 0.3s ease-out;
 }
 
-.item-no {
-  margin: 14px 16px 0;
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--c);
-}
-
 .item-name {
-  margin: 2px 16px 0;
+  margin: 14px 16px 0;
   font-size: clamp(24px, 1.9vw, 38px);
   font-weight: 800;
   line-height: 1.15;
@@ -639,7 +595,14 @@ kbd {
 }
 
 .item-state {
+  font-size: 22px;
   font-weight: 700;
+  line-height: 1;
+  color: var(--dim);
+}
+
+.item-card:hover .item-state,
+.item-card:focus .item-state {
   color: var(--c);
 }
 
@@ -649,7 +612,10 @@ kbd {
   opacity: 0.65;
 }
 
-.item-card.locked .item-state {
+.item-card.locked .item-state,
+.item-card.locked:hover .item-state,
+.item-card.locked:focus .item-state {
+  font-size: 13px;
   color: var(--dim);
 }
 
@@ -658,6 +624,15 @@ kbd {
 .item-card.locked:hover .item-desc,
 .item-card.locked:focus .item-desc {
   opacity: 1;
+}
+
+/* 항목이 적은 카테고리: 화면이 넓으면 넘기지 않고 한 줄에 다 보인다 */
+@media (min-width: 1200px) {
+  .item-rail.fit {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 420px));
+    overflow: visible;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -746,13 +721,6 @@ kbd {
   line-height: 1;
 }
 
-.page-title small {
-  font-family: var(--display);
-  font-size: 0.42em;
-  font-weight: 700;
-  color: var(--accent);
-}
-
 .acc-list {
   flex: none;
   display: flex;
@@ -773,21 +741,17 @@ kbd {
   gap: 16px;
   padding: clamp(12px, 1.6vh, 18px) clamp(16px, 1.6vw, 28px);
   border: 0;
-  border-left: 6px solid var(--line2);
   background: var(--panel2);
   text-align: left;
-  transition:
-    background 0.1s,
-    border-color 0.1s;
+  transition: background 0.1s;
 }
 
 .acc-head:hover {
   background: var(--panel3);
-  border-left-color: var(--accent);
 }
 
-.acc.open .acc-head {
-  border-left-color: var(--accent);
+.acc.open .acc-arrow {
+  color: var(--accent);
 }
 
 .acc-arrow {
@@ -801,18 +765,8 @@ kbd {
 }
 
 .acc-title {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-size: clamp(22px, 1.8vw, 32px);
+  font-size: clamp(20px, 1.6vw, 28px);
   font-weight: 800;
-}
-
-.acc-title small {
-  font-family: var(--display);
-  font-size: 0.5em;
-  font-weight: 700;
-  color: var(--dim);
 }
 
 .acc-sum {
@@ -948,7 +902,7 @@ kbd {
   gap: 6px;
   padding: clamp(12px, 1.2vw, 18px);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--line2);
+  border-top: 3px solid var(--line);
   background: var(--panel);
   text-align: left;
   transition:
@@ -960,7 +914,6 @@ kbd {
 .level-tile:hover,
 .level-tile:focus {
   background: var(--panel2);
-  border-top-color: var(--c);
   transform: translateY(-3px);
 }
 
@@ -969,8 +922,9 @@ kbd {
   box-shadow: inset 0 0 0 2px var(--c);
 }
 
+/* 윗선은 상태만 알린다: 통과 = 트랙 색, 추천 = 강조색 */
 .level-tile.cleared {
-  border-top-color: color-mix(in srgb, var(--c) 55%, var(--line2));
+  border-top-color: color-mix(in srgb, var(--c) 70%, var(--line2));
 }
 
 .level-tile.next {
@@ -978,7 +932,7 @@ kbd {
 }
 
 .level-tile.master {
-  background: color-mix(in srgb, var(--c) 14%, var(--panel));
+  background: color-mix(in srgb, var(--c) 10%, var(--panel));
 }
 
 /* 다른 단계의 기능이 필요해서 아직 못 여는 레벨 */
@@ -989,7 +943,6 @@ kbd {
 
 .level-tile.locked:hover {
   transform: none;
-  border-top-color: var(--line2);
 }
 
 .level-tile.locked .level-best {
@@ -998,39 +951,43 @@ kbd {
 
 .level-top {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.level-no {
+  font: 700 clamp(20px, 1.5vw, 26px) / 1 var(--display);
+  color: var(--c);
+}
+
+.level-tier {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dim);
+}
+
+.level-next {
+  align-self: center;
+  padding: 1px 7px;
+  background: var(--accent);
+  color: #111;
   font-size: 12px;
   font-weight: 800;
 }
 
-.level-tier {
-  padding: 1px 7px;
-  background: var(--bar);
-  color: var(--muted);
-}
-
-.level-next {
-  padding: 1px 7px;
-  background: var(--accent);
-  color: #111;
-}
-
 .level-stars {
   margin-left: auto;
-  font-size: 16px;
-  letter-spacing: 1px;
+  font-size: clamp(18px, 1.4vw, 24px);
+  line-height: 1;
+  letter-spacing: 2px;
   color: var(--accent);
 }
 
-.level-no {
-  font: 700 clamp(34px, 3vw, 54px) / 1 var(--display);
-  color: var(--c);
-}
-
 .level-title {
-  font-size: clamp(17px, 1.2vw, 22px);
+  margin-top: 4px;
+  font-size: clamp(19px, 1.45vw, 26px);
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .level-desc {
@@ -1040,14 +997,24 @@ kbd {
   line-height: 1.4;
 }
 
+/* 통과 기준·기록: 고른 타일과 추천 타일에서만 보인다 (자리는 그대로 두어 크기가 바뀌지 않게) */
 .level-pass,
 .level-best {
   font: 600 12px var(--display);
   color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.1s;
 }
 
 .level-best {
   color: var(--dim);
+}
+
+.level-tile:hover :is(.level-pass, .level-best),
+.level-tile:focus :is(.level-pass, .level-best),
+.level-tile.next :is(.level-pass, .level-best),
+.level-tile.locked :is(.level-pass, .level-best) {
+  opacity: 1;
 }
 
 /* ───────── 플레이: 판정·결과 ───────── */

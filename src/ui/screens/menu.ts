@@ -50,6 +50,9 @@ const SETTINGS_ART: Art = {
   caption: 'DAS · ARR',
 };
 
+/** 이 개수 이하면 카드를 넘기지 않고 한 줄에 다 보인다 */
+const FIT_MAX = 6;
+
 /** 난이도 1~5 → ★★☆☆☆ */
 function stars(n: number): string {
   const k = Math.max(0, Math.min(5, Math.round(n)));
@@ -73,7 +76,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
   const viewArts = new ArtBoxes();
 
   // ───── 첫 화면: 화면 폭을 채우는 막대를 세로로 쌓은 메뉴 ─────
-  const bar = (opts: { id: string; name: string; en: string; desc: string; color: string; art: Art; side: string; onclick: () => void }) =>
+  const bar = (opts: { id: string; name: string; desc: string; color: string; art: Art; side: string; onclick: () => void }) =>
     h(
       'button',
       { class: 'home-bar', style: `--c: ${opts.color}`, 'data-cat': opts.id, onclick: opts.onclick },
@@ -81,7 +84,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       h(
         'span',
         { class: 'bar-text' },
-        h('span', { class: 'bar-name' }, opts.name, h('small', {}, opts.en)),
+        h('span', { class: 'bar-name' }, opts.name),
         h('span', { class: 'bar-desc' }, opts.desc),
       ),
       h('span', { class: 'bar-side' }, opts.side),
@@ -99,7 +102,6 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     bar({
       id: 'settings',
       name: '설정',
-      en: 'CONFIG',
       desc: '핸들링(DAS·ARR·SDF), 키 배치, 규칙과 화면',
       color: '#7d808e',
       art: SETTINGS_ART,
@@ -115,7 +117,6 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       { class: 'menu-hero' },
       h('div', { class: 'hero-mark' }, h('i'), h('i'), h('i'), h('i')),
       h('h1', {}, 'STACK', h('span', {}, 'DOJO')),
-      h('p', {}, '파이네스부터 올 스핀까지, 레벨을 하나씩 올리는 블록 쌓기 수련장'),
     ),
     h('nav', { class: 'home-list', 'aria-label': '메뉴' }, ...cards),
     h('p', { class: 'menu-keys' }, h('kbd', {}, '↑'), h('kbd', {}, '↓'), ' 고르기 ', h('kbd', {}, 'Enter'), ' 들어가기'),
@@ -123,7 +124,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
 
   // ───── 카테고리 안: 세로로 긴 카드를 옆으로 넘기기 ─────
   let rail: HTMLElement | null = null;
-  let counter: HTMLElement | null = null;
+  let railNav: HTMLElement | null = null;
   let prevBtn: HTMLButtonElement | null = null;
   let nextBtn: HTMLButtonElement | null = null;
   /** 고른 카드 번호. 휠로 훑는 중(browsing)이면 보이는 위치를 따른다 */
@@ -151,7 +152,6 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
         onfocus: (e: Event) => focusCard(e.currentTarget as HTMLElement),
       },
       viewArts.make('item-art', it.art, c.color),
-      h('span', { class: 'item-no' }, String(i + 1).padStart(2, '0')),
       h('span', { class: 'item-name' }, it.name),
       it.sub ? h('span', { class: 'item-sub' }, it.sub) : null,
       h('span', { class: 'item-desc' }, it.desc),
@@ -159,7 +159,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
         'span',
         { class: 'item-foot' },
         h('span', { class: 'item-levels' }, it.difficulty ? stars(it.difficulty) : it.levels),
-        h('span', { class: 'item-state' }, locked ? `${it.stage}단계 예정` : 'PLAY ▶'),
+        h('span', { class: 'item-state' }, locked ? `${it.stage}단계 예정` : '›'),
       ),
     );
   }
@@ -174,7 +174,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
           'aria-current': t === c ? 'page' : 'false',
           onclick: () => t !== c && openCategory(t),
         },
-        t.en,
+        t.name,
       ),
     );
     const r = h('nav', { class: 'item-rail', 'aria-label': `${c.name} 항목` });
@@ -193,12 +193,12 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       },
       { passive: false },
     );
-    r.addEventListener('scroll', () => updateCounter());
+    r.addEventListener('scroll', () => updateNav());
     rail = r;
     fillRail(c);
     prevBtn = h('button', { class: 'rail-arrow', 'aria-label': '이전 항목', onmousedown: keepFocus, onclick: () => step(-1) }, '‹');
     nextBtn = h('button', { class: 'rail-arrow', 'aria-label': '다음 항목', onmousedown: keepFocus, onclick: () => step(1) }, '›');
-    counter = h('span', { class: 'rail-count' });
+    railNav = h('div', { class: 'rail-nav' }, prevBtn, nextBtn);
     return h(
       'div',
       { class: 'menu-cat', style: `--c: ${c.color}` },
@@ -211,8 +211,8 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
       h(
         'header',
         { class: 'cat-head' },
-        h('div', { class: 'cat-title' }, h('span', { class: 'cat-en' }, c.en), h('h2', {}, c.name), h('p', {}, c.desc)),
-        h('div', { class: 'rail-nav' }, counter, prevBtn, nextBtn),
+        h('div', { class: 'cat-title' }, h('h2', {}, c.name), h('p', {}, c.desc)),
+        railNav,
       ),
       chipBar,
       r,
@@ -240,6 +240,9 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     viewArts.clear();
     const items = filter ? c.items.filter((it) => it.group === filter) : c.items;
     rail.replaceChildren(...items.map((it, i) => itemCard(c, it, i)));
+    // 항목이 적으면 넓은 화면에서 넘기지 않고 한 줄에 다 보이게 (CSS가 폭을 보고 정한다)
+    rail.classList.toggle('fit', items.length <= FIT_MAX);
+    rail.style.setProperty('--n', String(items.length));
     rail.scrollLeft = 0;
     selected = 0;
     browsing = false;
@@ -271,7 +274,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     const first = railCards()[0];
     first?.focus({ preventScroll: true });
     if (first) focusCard(first, false);
-    updateCounter();
+    updateNav();
   }
 
   const keepFocus = (e: Event) => e.preventDefault();
@@ -294,11 +297,12 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     return best;
   }
 
-  function updateCounter() {
-    if (!rail || !counter || !prevBtn || !nextBtn) return;
+  /** 넘기기 화살표: 카드가 한 줄에 다 보이면 숨긴다 */
+  function updateNav() {
+    if (!rail || !railNav || !prevBtn || !nextBtn) return;
     const list = railCards();
     const i = browsing ? leadIndex() : selected;
-    counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+    railNav.hidden = rail.scrollWidth <= rail.clientWidth;
     prevBtn.disabled = i <= 0;
     nextBtn.disabled = i >= list.length - 1;
   }
@@ -313,7 +317,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     const max = rail.scrollWidth - rail.clientWidth;
     const left = Math.max(0, Math.min(max, card.offsetLeft - pad));
     rail.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
-    updateCounter();
+    updateNav();
   }
 
   /** 한 장 넘기기: 고른 카드 기준 (휠로 훑는 중이면 맨 앞에 보이는 카드 기준) */
@@ -367,6 +371,9 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     list[next]?.focus();
   }
 
+  // 창 폭이 바뀌면 카드가 한 줄에 다 들어가는지가 바뀐다
+  const onResize = () => updateNav();
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!current) {
@@ -399,6 +406,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     mount() {
       show(initial);
       window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('resize', onResize);
     },
     navigate(sub: string | null) {
       const next = sub ? (CATEGORIES.find((c) => c.id === sub) ?? null) : null;
@@ -406,6 +414,7 @@ export function menuScreen(ctx: ScreenContext, initial: Category | null): Screen
     },
     destroy() {
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
       homeArts.clear();
       viewArts.clear();
     },

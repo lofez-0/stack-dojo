@@ -35,7 +35,6 @@ export interface MenuItem {
 export interface Category {
   id: string;
   name: string;
-  en: string;
   desc: string;
   color: string;
   art: Art;
@@ -75,7 +74,6 @@ export const CATEGORIES: Category[] = [
   {
     id: 'play',
     name: '플레이',
-    en: 'PLAY',
     desc: '되돌리기가 있는 자유 연습과 속도 도전',
     color: '#35bdd3',
     art: ART.free,
@@ -87,8 +85,7 @@ export const CATEGORIES: Category[] = [
   {
     id: 'training',
     name: '수련',
-    en: 'TRAINING',
-    desc: '기술 하나씩 레벨을 올리며 집중 훈련',
+    desc: '기술마다 입문부터 고급까지 레벨을 차례로 깹니다',
     color: '#9c4fd0',
     art: ART.tspin,
     items: [
@@ -103,7 +100,6 @@ export const CATEGORIES: Category[] = [
   {
     id: 'builds',
     name: '빌드',
-    en: 'BUILDS',
     desc: '오프너 모양을 보기 → 흐리게 → 숨김으로 외우기',
     color: '#e07c2b',
     art: ART.tki,

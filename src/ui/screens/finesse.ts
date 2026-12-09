@@ -25,7 +25,7 @@ export function levelFromSlug(slug: string | null): FinesseLevel | undefined {
 }
 
 const levelName = (l: FinesseLevel) => (l.no === 0 ? '마스터' : `레벨 ${l.no}`);
-const tierName = (l: FinesseLevel) => (l.tier === 'master' ? 'MASTER' : TIER_NAMES[l.tier]);
+const tierName = (l: FinesseLevel) => (l.tier === 'master' ? '마스터' : TIER_NAMES[l.tier]);
 const starText = (n: number, of = 3) => '★'.repeat(n) + '☆'.repeat(Math.max(0, of - n));
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -77,11 +77,11 @@ export function finesseLevelsScreen(ctx: ScreenContext): Screen {
       h(
         'span',
         { class: 'level-top' },
+        h('span', { class: 'level-no' }, l.no === 0 ? '∞' : String(l.no)),
         h('span', { class: 'level-tier' }, tierName(l)),
         l === next ? h('span', { class: 'level-next' }, '추천') : null,
         l.no === 0 ? null : h('span', { class: 'level-stars' }, starText(r?.stars ?? 0)),
       ),
-      h('span', { class: 'level-no' }, l.no === 0 ? '∞' : String(l.no).padStart(2, '0')),
       h('span', { class: 'level-title' }, l.title),
       h('span', { class: 'level-desc' }, l.desc),
       h('span', { class: 'level-pass' }, l.no === 0 ? passText(l) : `★1  ${passText(l)}`),
@@ -97,7 +97,7 @@ export function finesseLevelsScreen(ctx: ScreenContext): Screen {
       'div',
       { class: 'page-bar' },
       h('button', { class: 'btn ghost', onclick: back }, '← 수련', h('kbd', {}, 'Esc')),
-      h('h1', { class: 'page-title' }, '파이네스', h('small', {}, 'FINESSE')),
+      h('h1', { class: 'page-title' }, '파이네스'),
       h('span', { class: 'levels-total' }, `★ ${total} / ${max}`),
     ),
     h(
