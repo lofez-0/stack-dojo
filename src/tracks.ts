@@ -18,7 +18,7 @@ export interface MenuItem {
   /** 레벨 수 또는 레벨 범위 */
   levels: string;
   /** 열린 항목이면 화면 id, 아니면 null */
-  screen: 'free' | 'finesse' | 'opener' | null;
+  screen: 'free' | 'finesse' | 'opener' | 'tspin' | null;
   /** 화면 id 대신 이 주소(#)로 간다 (예: 오프너 하나) */
   href?: string;
   /** 몇 단계에서 열리는지 */
@@ -94,7 +94,7 @@ export const CATEGORIES: Category[] = [
     items: [
       { id: 'finesse', name: '파이네스', desc: '최소 입력으로 놓는 손버릇 만들기', levels: '12레벨 + 마스터', screen: 'finesse', stage: 3, art: ART.finesse },
       { id: 'openers', name: '오프너', desc: 'TKI부터 DT 캐논까지 보기 → 흐리게 → 숨김', levels: '12레벨 × 3단계', screen: 'opener', href: '#openers', stage: 4, art: ART.tki },
-      { id: 'tspin', name: 'T-스핀', desc: 'TSD 슬롯부터 TST·DT 연속까지', levels: '14레벨', screen: null, stage: 5, art: ART.tspin },
+      { id: 'tspin', name: 'T-스핀', desc: 'TSD 슬롯부터 TST·DT 연속까지', levels: '14레벨 + 마스터', screen: 'tspin', href: '#tspin', stage: 5, art: ART.tspin },
       { id: 'allspin', name: '올 스핀', desc: 'S·Z·L·J·I 스핀 모양 익히기', levels: '12레벨', screen: null, stage: 6, art: ART.allspin },
       { id: 'pc', name: '퍼펙트 클리어', desc: '판을 모두 비우는 마무리 판단', levels: '10레벨', screen: null, stage: 7, art: ART.pc },
       { id: 'downstack', name: '다운스택', desc: '쓰레기 줄을 빠르고 깔끔하게 정리', levels: '10레벨', screen: null, stage: 8, art: ART.downstack },
