@@ -29,7 +29,7 @@ export function tspinFromHash(hash: string): { level: TSpinLevel | null } | null
 }
 
 const levelName = (l: TSpinLevel) => (l.no === 0 ? '마스터' : `레벨 ${l.no}`);
-const tierName = (l: TSpinLevel) => (l.tier === 'master' ? 'MASTER' : TIER_NAMES[l.tier]);
+const tierName = (l: TSpinLevel) => (l.tier === 'master' ? '마스터' : TIER_NAMES[l.tier]);
 const starText = (n: number, of = 3) => '★'.repeat(n) + '☆'.repeat(Math.max(0, of - n));
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -83,11 +83,11 @@ export function tspinLevelsScreen(): Screen {
       h(
         'span',
         { class: 'level-top' },
+        h('span', { class: 'level-no' }, l.no === 0 ? '∞' : String(l.no)),
         h('span', { class: 'level-tier' }, tierName(l)),
         l === next ? h('span', { class: 'level-next' }, '추천') : null,
         l.no === 0 ? null : h('span', { class: 'level-stars' }, starText(r?.stars ?? 0)),
       ),
-      h('span', { class: 'level-no' }, l.no === 0 ? '∞' : String(l.no).padStart(2, '0')),
       h('span', { class: 'level-title' }, l.title),
       h('span', { class: 'level-desc' }, l.desc),
       h('span', { class: 'level-pass' }, l.no === 0 ? passText(l) : `★1  ${passText(l)}`),
@@ -103,7 +103,7 @@ export function tspinLevelsScreen(): Screen {
       'div',
       { class: 'page-bar' },
       h('button', { class: 'btn ghost', onclick: back }, '← 수련', h('kbd', {}, 'Esc')),
-      h('h1', { class: 'page-title' }, 'T-스핀', h('small', {}, 'T-SPIN')),
+      h('h1', { class: 'page-title' }, 'T-스핀'),
       h('span', { class: 'levels-total' }, `★ ${total} / ${max}`),
     ),
     h(
